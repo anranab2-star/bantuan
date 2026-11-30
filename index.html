@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LayananWarga — Portal Layanan Publik & Saling Bantu Komunitas</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></?script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            civic: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0284c7',
+              600: '#0369a1',
+              700: '#0c4a6e',
+              800: '#082f49',
+            },
+            emeraldCivic: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar & smooth transitions */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .tab-fade {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Emergency Quick Ribbon -->
+  <div class="bg-gradient-to-r from-civic-800 via-civic-700 to-emeraldCivic-700 text-white text-xs sm:text-sm py-2 px-4 shadow-sm">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex h-2 w-2 rounded-full bg-emerald-400 animate-ping"></span>
+        <span class="font-medium tracking-wide">Layanan Siaga 24 Jam — Wilayah Aktif: <strong id="activeRegionBadge" class="underline decoration-emerald-300 cursor-pointer" onclick="openRegionModal()">Situbondo & Sekitarnya</strong></span>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="switchTab('darurat')" class="bg-rose-600 hover:bg-rose-500 text-white font-semibold px-2.5 py-1 rounded-full text-xs flex items-center gap-1 transition shadow-sm">
+          <i data-lucide="phone-call" class="w-3.5 h-3.5"></i> SOS / Panggilan Darurat
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Header & Navigation -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('beranda')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-civic-600 to-emeraldCivic-500 flex items-center justify-center text-white shadow-md shadow-civic-500/20">
+            <i data-lucide="shield-check" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h1 class="font-display font-extrabold text-xl tracking-tight text-slate-900 leading-none">
+              Layanan<span class="text-civic-600">Warga</span>
+            </h1>
+            <p class="text-[11px] text-slate-500 font-medium mt-0.5">Sinergi Publik & Saling Bantu</p>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation Tabs -->
+        <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/70">
+          <button data-tab="beranda" onclick="switchTab('beranda')" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2 bg-white text-civic-700 shadow-sm">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Beranda
+          </button>
+          <button data-tab="lapor" onclick="switchTab('lapor')" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition flex items-center gap-2">
+            <i data-lucide="megaphone" class="w-4 h-4"></i> Lapor Fasilitas
+          </button>
+          <button data-tab="darurat" onclick="switchTab('darurat')" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition flex items-center gap-2">
+            <i data-lucide="siren" class="w-4 h-4 text-rose-500"></i> Darurat & Lokasi
+          </button>
+          <button data-tab="bantu" onclick="switchTab('bantu')" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition flex items-center gap-2">
+            <i data-lucide="heart-handshake" class="w-4 h-4 text-emeraldCivic-600"></i> Saling Bantu
+          </button>
+          <button data-tab="utilitas" onclick="switchTab('utilitas')" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition flex items-center gap-2">
+            <i data-lucide="calculator" class="w-4 h-4 text-amber-500"></i> Utilitas & Tagihan
+          </button>
+        </nav>
+
+        <!-- Quick Action Button -->
+        <div class="flex items-center gap-2">
+          <button onclick="switchTab('lapor'); setTimeout(() => document.getElementById('reportTitle').focus(), 150)" class="bg-civic-600 hover:bg-civic-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Buat Laporan</span>
+            <span class="sm:hidden">Lapor</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Bottom-Style Scrollable Nav Bar -->
+    <div class="md:hidden border-t border-slate-100 bg-white px-2 py-1.5 overflow-x-auto flex items-center gap-1.5 no-scrollbar">
+      <button data-tab="beranda" onclick="switchTab('beranda')" class="nav-btn-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-civic-50 text-civic-700 flex items-center gap-1.5">
+        <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Beranda
+      </button>
+      <button data-tab="lapor" onclick="switchTab('lapor')" class="nav-btn-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 flex items-center gap-1.5">
+        <i data-lucide="megaphone" class="w-3.5 h-3.5"></i> Lapor
+      </button>
+      <button data-tab="darurat" onclick="switchTab('darurat')" class="nav-btn-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 flex items-center gap-1.5">
+        <i data-lucide="siren" class="w-3.5 h-3.5 text-rose-500"></i> Darurat
+      </button>
+      <button data-tab="bantu" onclick="switchTab('bantu')" class="nav-btn-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 flex items-center gap-1.5">
+        <i data-lucide="heart-handshake" class="w-3.5 h-3.5 text-emeraldCivic-600"></i> Saling Bantu
+      </button>
+      <button data-tab="utilitas" onclick="switchTab('utilitas')" class="nav-btn-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 flex items-center gap-1.5">
+        <i data-lucide="calculator" class="w-3.5 h-3.5 text-amber-500"></i> Utilitas
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ========================================== -->
+    <!-- TAB 1: BERANDA & DASBOR STATISTIK KOMUNITAS -->
+    <!-- ========================================== -->
+    <section id="tab-beranda" class="tab-content tab-fade space-y-8">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-civic-800 via-civic-700 to-emeraldCivic-700 text-white p-6 sm:p-10 shadow-xl">
+        <div class="relative z-10 max-w-2xl space-y-4">
+          <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/20 px-3 py-1 rounded-full text-xs font-medium text-emerald-200">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Platform Gotong Royong & Layanan Warga Digital
+          </div>
+          <h2 class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+            Satu Pintu untuk Kepedulian & Solusi Lingkungan Kita
+          </h2>
+          <p class="text-civic-100 text-sm sm:text-base leading-relaxed">
+            Laporkan kerusakan fasilitas umum, akses nomor darurat dalam hitungan detik, saling bantu kebutuhan medis & sosial antarwarga, serta kelola tagihan rumah tangga Anda.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-3">
+            <button onclick="switchTab('lapor')" class="bg-white text-civic-800 hover:bg-civic-50 font-bold px-5 py-3 rounded-xl text-sm shadow-md transition flex items-center gap-2">
+              <i data-lucide="megaphone" class="w-4 h-4 text-civic-600"></i> Laporkan Masalah Lingkungan
+            </button>
+            <button onclick="switchTab('bantu')" class="bg-emeraldCivic-500 hover:bg-emeraldCivic-400 text-white font-bold px-5 py-3 rounded-xl text-sm shadow-md transition flex items-center gap-2">
+              <i data-lucide="heart-handshake" class="w-4 h-4"></i> Papan Saling Bantu
+            </button>
+          </div>
+        </div>
+        <!-- Decorative SVG Circles -->
+        <div class="hidden lg:block absolute -right-12 -bottom-16 w-80 h-80 rounded-full bg-emeraldCivic-400/20 blur-2xl pointer-events-none"></div>
+        <div class="hidden lg:flex absolute right-10 top-1/2 -translate-y-1/2 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 w-72 flex-col gap-3">
+          <div class="flex items-center justify-between text-xs text-civic-100">
+            <span>Indeks Respons Warga</span>
+            <span class="bg-emerald-400/20 text-emerald-200 px-2 py-0.5 rounded-full font-semibold">+18% Minggu Ini</span>
+          </div>
+          <div class="text-3xl font-display font-extrabold">94.2%</div>
+          <p class="text-xs text-civic-100/90">Laporan terverifikasi ditindaklanjuti bersama perangkat desa, kelurahan & relawan.</p>
+          <div class="w-full bg-white/20 h-2 rounded-full overflow-hidden">
+            <div class="bg-emerald-400 h-full rounded-full" style="width: 94%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Statistik Komunitas (Live Cards) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Total Laporan Warga</p>
+            <p id="statTotalReports" class="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 mt-1">0</p>
+            <span class="inline-flex items-center gap-1 text-[11px] font-medium text-civic-600 mt-1">
+              <i data-lucide="trending-up" class="w-3 h-3"></i> Aktif dipantau
+            </span>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-civic-50 text-civic-600 flex items-center justify-center">
+            <i data-lucide="file-check-2" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Masalah Terselesaikan</p>
+            <p id="statResolvedReports" class="text-2xl sm:text-3xl font-display font-extrabold text-emeraldCivic-600 mt-1">0</p>
+            <span class="inline-flex items-center gap-1 text-[11px] font-medium text-emeraldCivic-600 mt-1">
+              <i data-lucide="check-circle-2" class="w-3 h-3"></i> Fasilitas pulih
+            </span>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emeraldCivic-50 text-emeraldCivic-600 flex items-center justify-center">
+            <i data-lucide="wrench" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Aksi Saling Bantu</p>
+            <p id="statMutualAid" class="text-2xl sm:text-3xl font-display font-extrabold text-amber-600 mt-1">0</p>
+            <span class="inline-flex items-center gap-1 text-[11px] font-medium text-amber-600 mt-1">
+              <i data-lucide="heart" class="w-3 h-3"></i> Donasi & pinjam alat
+            </span>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <i data-lucide="hand-heart" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Dukungan (Upvote)</p>
+            <p id="statTotalUpvotes" class="text-2xl sm:text-3xl font-display font-extrabold text-indigo-600 mt-1">0</p>
+            <span class="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-600 mt-1">
+              <i data-lucide="thumbs-up" class="w-3 h-3"></i> Suara prioritas
+            </span>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <i data-lucide="users" class="w-5 h-5"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visualisasi Distribusi Kategori & Sorotan Terkini -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Grafik Distribusi Masalah -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-display font-bold text-base text-slate-900">Sebaran Laporan per Kategori</h3>
+              <span class="text-xs text-slate-400">Real-time</span>
+            </div>
+            <div id="categoryChartContainer" class="space-y-3.5">
+              <!-- Diisi via JS -->
+            </div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>Prioritas tertinggi mendapat atensi lebih cepat</span>
+            <button onclick="switchTab('lapor')" class="text-civic-600 font-semibold hover:underline">Lihat Semua →</button>
+          </div>
+        </div>
+
+        <!-- Sorotan Laporan & Bantuan Mendesak -->
+        <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-display font-bold text-base text-slate-900">Aktivitas Warga Terbaru</h3>
+              <p class="text-xs text-slate-500">Laporan prioritas dan kebutuhan bantuan mendesak di sekitar Anda</p>
+            </div>
+            <button onclick="switchTab('bantu')" class="text-xs font-semibold text-emeraldCivic-600 bg-emeraldCivic-50 hover:bg-emeraldCivic-100 px-3 py-1.5 rounded-lg transition">
+              Bantu Warga
+            </button>
+          </div>
+          <div id="dashboardRecentFeed" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <!-- Diisi via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Pintasan 4 Fitur Utama -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div onclick="switchTab('lapor')" class="group cursor-pointer bg-white hover:bg-civic-50/50 border border-slate-200 hover:border-civic-300 p-5 rounded-2xl transition shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-civic-100 text-civic-700 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+            <i data-lucide="construction" class="w-6 h-6"></i>
+          </div>
+          <h4 class="font-display font-bold text-slate-900 text-sm">1. Lapor Fasilitas Umum</h4>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">Jalan berlubang, PJU mati, atau sampah menumpuk. Dukung laporan agar cepat ditangani.</p>
+        </div>
+
+        <div onclick="switchTab('darurat')" class="group cursor-pointer bg-white hover:bg-rose-50/40 border border-slate-200 hover:border-rose-300 p-5 rounded-2xl transition shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+            <i data-lucide="phone-forwarded" class="w-6 h-6"></i>
+          </div>
+          <h4 class="font-display font-bold text-slate-900 text-sm">2. Panggilan Darurat 1-Klik</h4>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">Ambulans, Damkar, Polisi, PLN, PDAM, serta pencarian Puskesmas & Apotek 24 Jam.</p>
+        </div>
+
+        <div onclick="switchTab('bantu')" class="group cursor-pointer bg-white hover:bg-emeraldCivic-50/50 border border-slate-200 hover:border-emeraldCivic-300 p-5 rounded-2xl transition shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-emeraldCivic-100 text-emeraldCivic-700 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+            <i data-lucide="heart-handshake" class="w-6 h-6"></i>
+          </div>
+          <h4 class="font-display font-bold text-slate-900 text-sm">3. Papan Saling Bantu</h4>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">Cari atau tawarkan donor darah, pinjam tabung oksigen/kursi roda, dan berbagi pangan.</p>
+        </div>
+
+        <div onclick="switchTab('utilitas')" class="group cursor-pointer bg-white hover:bg-amber-50/40 border border-slate-200 hover:border-amber-300 p-5 rounded-2xl transition shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+            <i data-lucide="zap" class="w-6 h-6"></i>
+          </div>
+          <h4 class="font-display font-bold text-slate-900 text-sm">4. Kalkulator & Pengingat</h4>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">Hitung estimasi pemakaian listrik PLN & simpan pengingat jadwal bayar tagihan bulanan.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: LAPOR MASALAH FASILITAS UMUM        -->
+    <!-- ========================================== -->
+    <section id="tab-lapor" class="tab-content hidden tab-fade space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-display text-2xl font-extrabold text-slate-900">Lapor Masalah Fasilitas Umum</h2>
+          <p class="text-sm text-slate-500">Sampaikan keluhan infrastruktur & kebersihan lingkungan agar segera mendapat perhatian bersama.</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs bg-civic-50 text-civic-700 px-3.5 py-2 rounded-xl border border-civic-200">
+          <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
+          <span>Klik tombol <strong>Dukung (Upvote)</strong> pada masalah yang Anda temui juga!</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Form Buat Laporan Baru -->
+        <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="font-display font-bold text-lg text-slate-900 mb-4 flex items-center gap-2">
+            <i data-lucide="file-plus-2" class="w-5 h-5 text-civic-600"></i> Formulir Laporan Baru
+          </h3>
+          <form id="civicReportForm" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Masalah *</label>
+              <input type="text" id="reportTitle" required placeholder="Contoh: Jalan berlubang cukup dalam di depan pasar" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-civic-500 focus:border-civic-500" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori *</label>
+                <select id="reportCategory" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-civic-500">
+                  <option value="Jalan & Jembatan">Jalan & Jembatan</option>
+                  <option value="Lampu Jalan (PJU)">Lampu Jalan (PJU)</option>
+                  <option value="Sampah & Kebersihan">Sampah & Kebersihan</option>
+                  <option value="Saluran Air / Banjir">Saluran Air / Banjir</option>
+                  <option value="Fasilitas Taman / Umum">Fasilitas Taman / Umum</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tingkat Urgensi *</label>
+                <select id="reportUrgency" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-civic-500">
+                  <option value="Tinggi">Tinggi (Membahayakan)</option>
+                  <option value="Sedang" selected>Sedang (Perlu Segera)</option>
+                  <option value="Rendah">Rendah (Perawatan)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Lokasi / Alamat Detail *</label>
+              <div class="relative">
+                <input type="text" id="reportLocation" required placeholder="Contoh: Jl. PB Sudirman, Patokan Situbondo" class="w-full rounded-xl border border-slate-300 pl-9 pr-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-civic-500" />
+                <i data-lucide="map-pin" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
+              </div>
+              <div class="flex flex-wrap gap-1.5 mt-1.5">
+                <button type="button" onclick="fillLocationSample('Jl. Ahmad Yani, Dawuhan, Situbondo')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-0.5 rounded-md transition">+ Dawuhan</button>
+                <button type="button" onclick="fillLocationSample('Jl. Raya Panarukan, Situbondo')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-0.5 rounded-md transition">+ Panarukan</button>
+                <button type="button" onclick="fillLocationSample('Alun-Alun Besuki, Situbondo')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-0.5 rounded-md transition">+ Besuki</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Kondisi *</label>
+              <textarea id="reportDescription" rows="3" required placeholder="Jelaskan detail kondisi di lapangan agar petugas atau warga mudah mengenali..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-civic-500"></textarea>
+            </div>
+
+            <!-- Simulasi Unggah Foto -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Lampirkan Foto Bukti (Opsional)</label>
+              <label for="reportPhotoInput" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-civic-500 rounded-xl p-4 cursor-pointer bg-slate-50/60 hover:bg-civic-50/30 transition">
+                <i data-lucide="camera" class="w-6 h-6 text-slate-400 mb-1"></i>
+                <span id="photoFileName" class="text-xs text-slate-600 font-medium">Klik untuk pilih foto dokumentasi</span>
+                <span class="text-[10px] text-slate-400 mt-0.5">Mendukung JPG, PNG (Simulasi pratinjau instan)</span>
+                <input type="file" id="reportPhotoInput" accept="image/*" class="hidden" onchange="handlePhotoPreview(event)" />
+              </label>
+              <div id="photoPreviewBox" class="hidden mt-2 relative rounded-xl overflow-hidden border border-slate-200 h-32 bg-slate-100">
+                <img id="photoPreviewImg" src="" alt="Pratinjau Foto" class="w-full h-full object-cover" />
+                <button type="button" onclick="clearPhotoPreview()" class="absolute top-2 right-2 bg-slate-900/70 text-white p-1 rounded-lg hover:bg-slate-900">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Pelapor (Bisa Inisial)</label>
+              <input type="text" id="reportAuthor" placeholder="Contoh: Budi Santoso / Warga RT 02" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-civic-500" />
+            </div>
+
+            <button type="submit" class="w-full bg-gradient-to-r from-civic-600 to-emeraldCivic-600 hover:from-civic-700 hover:to-emeraldCivic-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+              <i data-lucide="send" class="w-4 h-4"></i> Kirim Laporan Warga
+            </button>
+          </form>
+        </div>
+
+        <!-- Daftar Laporan Warga Terkini -->
+        <div class="lg:col-span-7 space-y-4">
+          <!-- Filter & Search Bar -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3 justify-between">
+            <div class="relative flex-1">
+              <input type="text" id="searchReportInput" oninput="renderReports()" placeholder="Cari laporan atau lokasi..." class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-civic-500" />
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+            </div>
+            <div class="flex gap-2">
+              <select id="filterReportStatus" onchange="renderReports()" class="text-xs font-medium rounded-xl border border-slate-200 px-3 py-2 bg-slate-50 focus:outline-none">
+                <option value="Semua">Semua Status</option>
+                <option value="Menunggu">Menunggu</option>
+                <option value="Diproses">Diproses</option>
+                <option value="Selesai">Selesai</option>
+              </select>
+              <select id="sortReportSelect" onchange="renderReports()" class="text-xs font-medium rounded-xl border border-slate-200 px-3 py-2 bg-slate-50 focus:outline-none">
+                <option value="upvotes">Terbanyak Didukung</option>
+                <option value="newest">Terbaru</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Feed Container -->
+          <div id="reportsListContainer" class="space-y-4">
+            <!-- Diisi via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: DIREKTORI NOMOR DARURAT & LAYANAN    -->
+    <!-- ========================================== -->
+    <section id="tab-darurat" class="tab-content hidden tab-fade space-y-6">
+      <div class="bg-rose-50 border border-rose-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-rose-500/20">
+            <i data-lucide="siren" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-rose-950">Panggilan Darurat & Layanan Penting</h2>
+            <p class="text-xs sm:text-sm text-rose-800 mt-0.5">Akses cepat 1-klik untuk kondisi gawat darurat medis, kebakaran, keamanan, dan gangguan utilitas.</p>
+          </div>
+        </div>
+        <button onclick="triggerEmergencyCall('Layanan Darurat Nasional', '112')" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-5 py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2 shrink-0">
+          <i data-lucide="phone-call" class="w-4 h-4"></i> Panggil 112 (Bebas Pulsa)
+        </button>
+      </div>
+
+      <!-- Grid Kartu Nomor Darurat -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="emergencyCardsGrid">
+        <!-- Diisi via JS -->
+      </div>
+
+      <!-- Pencarian Fasilitas Kesehatan & Layanan Terdekat -->
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h3 class="font-display font-bold text-lg text-slate-900 flex items-center gap-2">
+              <i data-lucide="map-pinned" class="w-5 h-5 text-civic-600"></i> Direktori Fasilitas Publik & Kesehatan Terdekat
+            </h3>
+            <p class="text-xs text-slate-500">Temukan Puskesmas, Rumah Sakit, Polsek, dan Apotek Siaga 24 Jam</p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <div class="relative">
+              <input type="text" id="searchFacilityInput" oninput="renderFacilities()" placeholder="Cari RS, Puskesmas, Apotek..." class="w-full sm:w-64 pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-civic-500" />
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+            </div>
+            <select id="filterFacilityType" onchange="renderFacilities()" class="text-xs font-semibold rounded-xl border border-slate-200 px-3 py-2 bg-slate-50">
+              <option value="Semua">Semua Layanan</option>
+              <option value="Rumah Sakit">Rumah Sakit</option>
+              <option value="Puskesmas">Puskesmas</option>
+              <option value="Apotek 24 Jam">Apotek 24 Jam</option>
+              <option value="Kantor Polisi">Kantor Polisi</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="facilitiesListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Diisi via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 4: PAPAN SALING BANTU & BERBAGI         -->
+    <!-- ========================================== -->
+    <section id="tab-bantu" class="tab-content hidden tab-fade space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-display text-2xl font-extrabold text-slate-900">Papan Saling Bantu & Berbagi Warga</h2>
+          <p class="text-sm text-slate-500">Wadah solidaritas warga untuk donor darah, pinjam alat kesehatan, berbagi makanan, dan bantuan sukarela.</p>
+        </div>
+        <button onclick="openMutualAidModal()" class="bg-emeraldCivic-600 hover:bg-emeraldCivic-700 text-white font-bold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2 self-start sm:self-auto text-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i> Posting Bantuan / Kebutuhan
+        </button>
+      </div>
+
+      <!-- Sub-Tab Switcher & Filter Kategori -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="inline-flex bg-slate-100 p-1 rounded-xl self-start">
+          <button id="aidTabAll" onclick="setAidTypeFilter('Semua')" class="aid-type-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">
+            Semua (<span id="countAidAll">0</span>)
+          </button>
+          <button id="aidTabNeed" onclick="setAidTypeFilter('Butuh Bantuan')" class="aid-type-btn px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span> Butuh Bantuan (<span id="countAidNeed">0</span>)
+          </button>
+          <button id="aidTabOffer" onclick="setAidTypeFilter('Tawarkan Bantuan')" class="aid-type-btn px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emeraldCivic-500"></span> Tawarkan Bantuan (<span id="countAidOffer">0</span>)
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs text-slate-500 font-medium">Kategori:</span>
+          <select id="filterAidCategory" onchange="renderMutualAid()" class="text-xs font-semibold rounded-xl border border-slate-200 px-3 py-2 bg-slate-50 focus:outline-none">
+            <option value="Semua">Semua Kategori</option>
+            <option value="Donor Darah">Donor Darah</option>
+            <option value="Pinjam Alat Medis">Pinjam Alat Medis</option>
+            <option value="Berbagi Makanan / Sembako">Berbagi Makanan / Sembako</option>
+            <option value="Jasa Sukarela / Tenaga">Jasa Sukarela / Tenaga</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Grid Kartu Saling Bantu -->
+      <div id="mutualAidGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Diisi via JS -->
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 5: KALKULATOR & CEK LAYANAN HARIAN     -->
+    <!-- ========================================== -->
+    <section id="tab-utilitas" class="tab-content hidden tab-fade space-y-6">
+      <div>
+        <h2 class="font-display text-2xl font-extrabold text-slate-900">Kalkulator & Pengingat Layanan Harian</h2>
+        <p class="text-sm text-slate-500">Alat bantu praktis untuk memperkirakan biaya listrik rumah tangga dan mencatat jadwal tagihan rutin agar tidak terkena denda.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Kalkulator Estimasi Listrik PLN -->
+        <div class="lg:col-span-6 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+              <i data-lucide="zap" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-lg text-slate-900">Kalkulator Estimasi Listrik (PLN)</h3>
+              <p class="text-xs text-slate-500">Hitung perkiraan biaya pemakaian alat elektronik harian & bulanan</p>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Golongan Daya Listrik Rumah</label>
+              <select id="plnTariff" onchange="calculateElectricity()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="415">450 VA Subsidi (Rp 415 / kWh)</option>
+                <option value="605">900 VA Subsidi (Rp 605 / kWh)</option>
+                <option value="1352">900 VA Non-Subsidi / RTM (Rp 1.352 / kWh)</option>
+                <option value="1444.70" selected>1.300 VA – 2.200 VA (Rp 1.444,70 / kWh)</option>
+                <option value="1699.53">3.500 VA ke atas (Rp 1.699,53 / kWh)</option>
+              </select>
+            </div>
+
+            <!-- Daftar Peralatan Rumah Tangga Interaktif -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">Daftar Peralatan Aktif</span>
+                <button type="button" onclick="addApplianceRow()" class="text-xs font-semibold text-civic-600 hover:text-civic-700 flex items-center gap-1">
+                  <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Tambah Alat
+                </button>
+              </div>
+              <div id="applianceList" class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+                <!-- Baris alat diisi via JS -->
+              </div>
+            </div>
+
+            <!-- Hasil Kalkulasi -->
+            <div class="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-4 grid grid-cols-3 gap-3 text-center">
+              <div>
+                <p class="text-[11px] font-medium text-amber-800">Konsumsi / Hari</p>
+                <p id="elecDailyKwh" class="font-display font-extrabold text-base sm:text-lg text-slate-900 mt-0.5">0 kWh</p>
+              </div>
+              <div class="border-x border-amber-200/80">
+                <p class="text-[11px] font-medium text-amber-800">Biaya / Hari</p>
+                <p id="elecDailyCost" class="font-display font-extrabold text-base sm:text-lg text-amber-700 mt-0.5">Rp 0</p>
+              </div>
+              <div>
+                <p class="text-[11px] font-medium text-amber-800">Estimasi / Bulan (30h)</p>
+                <p id="elecMonthlyCost" class="font-display font-extrabold text-base sm:text-lg text-emeraldCivic-700 mt-0.5">Rp 0</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pengingat Jadwal Tagihan Rutin (Tersimpan di localStorage) -->
+        <div class="lg:col-span-6 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-civic-100 text-civic-600 flex items-center justify-center">
+                <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-display font-bold text-lg text-slate-900">Pengingat Tagihan & Kewajiban Rutin</h3>
+                <p class="text-xs text-slate-500">Tersimpan otomatis di perangkat Anda (PLN, PDAM, BPJS, Internet, Iuran RT)</p>
+              </div>
+            </div>
+
+            <!-- Form Tambah Pengingat -->
+            <form id="billReminderForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+              <div class="sm:col-span-5">
+                <input type="text" id="billName" required placeholder="Nama (mis: BPJS Kesehatan)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-civic-500" />
+              </div>
+              <div class="sm:col-span-3">
+                <input type="number" id="billDueDay" min="1" max="31" required placeholder="Tgl (1-31)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-civic-500" />
+              </div>
+              <div class="sm:col-span-4">
+                <input type="number" id="billAmount" required placeholder="Nominal (Rp)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-civic-500" />
+              </div>
+              <div class="sm:col-span-12">
+                <button type="submit" class="w-full bg-civic-600 hover:bg-civic-700 text-white font-semibold py-2 px-3 rounded-lg text-xs transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="bell-plus" class="w-3.5 h-3.5"></i> Simpan Pengingat Tagihan
+                </button>
+              </div>
+            </form>
+
+            <!-- Daftar Pengingat -->
+            <div id="billRemindersList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+              <!-- Diisi via JS -->
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+            <span class="text-slate-500">Total Estimasi Tagihan Bulanan:</span>
+            <span id="totalMonthlyBills" class="font-display font-extrabold text-base text-slate-900">Rp 0</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <div class="w-6 h-6 rounded-lg bg-civic-600 text-white flex items-center justify-center">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+        </div>
+        <span class="font-semibold text-slate-700">LayananWarga</span> — Gotong Royong Digital untuk Kemudahan Bersama.
+      </div>
+      <div class="flex items-center gap-4">
+        <button onclick="resetDemoData()" class="text-slate-400 hover:text-rose-600 transition underline">Reset Data Simulasi</button>
+        <span>© 2026 LayananWarga Indonesia</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- MODALS (Kontak Bantuan, Tambah Bantuan, Panggilan Darurat, Wilayah) -->
+  <!-- ========================================== -->
+
+  <!-- Modal 1: Tambah Posting Saling Bantu -->
+  <div id="mutualAidModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-display font-bold text-lg text-slate-900">Posting ke Papan Saling Bantu</h3>
+        <button onclick="closeModal('mutualAidModal')" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="mutualAidForm" class="space-y-3.5">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Postingan *</label>
+            <select id="aidType" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+              <option value="Butuh Bantuan">Butuh Bantuan</option>
+              <option value="Tawarkan Bantuan">Tawarkan Bantuan</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori *</label>
+            <select id="aidCategory" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+              <option value="Donor Darah">Donor Darah</option>
+              <option value="Pinjam Alat Medis">Pinjam Alat Medis</option>
+              <option value="Berbagi Makanan / Sembako">Berbagi Makanan / Sembako</option>
+              <option value="Jasa Sukarela / Tenaga">Jasa Sukarela / Tenaga</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Kebutuhan / Bantuan *</label>
+          <input type="text" id="aidTitle" required placeholder="Contoh: Pinjamkan Tabung Oksigen 1m3 Gratis untuk Warga" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan Detail *</label>
+          <textarea id="aidDescription" rows="3" required placeholder="Jelaskan detail syarat, golongan darah, atau kondisi alat..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Lokasi / Kecamatan *</label>
+            <input type="text" id="aidLocation" required placeholder="Contoh: Kapongan, Situbondo" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">No. WhatsApp / Telepon *</label>
+            <input type="text" id="aidContact" required placeholder="Contoh: 0812-3456-7890" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Warga / Komunitas *</label>
+          <input type="text" id="aidAuthor" required placeholder="Contoh: Ibu Rahma / Karang Taruna" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('mutualAidModal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+          <button type="submit" class="bg-emeraldCivic-600 hover:bg-emeraldCivic-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow-sm">Terbitkan Sekarang</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Kontak Cepat Saling Bantu -->
+  <div id="contactAidModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <span id="modalAidBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emeraldCivic-100 text-emeraldCivic-700">Tawarkan Bantuan</span>
+        <button onclick="closeModal('contactAidModal')" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div>
+        <h3 id="modalAidTitle" class="font-display font-bold text-lg text-slate-900">Judul Bantuan</h3>
+        <p id="modalAidDesc" class="text-xs text-slate-600 mt-1.5 leading-relaxed"></p>
+      </div>
+      <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-xs">
+        <div class="flex justify-between">
+          <span class="text-slate-500">Kontak Warga:</span>
+          <span id="modalAidAuthor" class="font-bold text-slate-800">-</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Wilayah:</span>
+          <span id="modalAidLocation" class="font-semibold text-slate-800">-</span>
+        </div>
+        <div class="flex justify-between items-center pt-1 border-t border-slate-200">
+          <span class="text-slate-500">Nomor Telepon / WA:</span>
+          <span id="modalAidPhone" class="font-mono font-bold text-sm text-civic-700">-</span>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="copyAidPhoneBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="copy" class="w-4 h-4"></i> Salin Nomor
+        </button>
+        <button id="simulateWaBtn" class="bg-emeraldCivic-600 hover:bg-emeraldCivic-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="message-circle" class="w-4 h-4"></i> Hubungi Sekarang
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Simulasi Panggilan Darurat -->
+  <div id="emergencyCallModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-rose-200 space-y-5">
+      <div class="w-16 h-16 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto animate-pulse">
+        <i data-lucide="phone-call" class="w-8 h-8"></i>
+      </div>
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-rose-600">Menghubungkan Layanan Darurat</p>
+        <h3 id="callServiceName" class="font-display font-extrabold text-xl text-slate-900 mt-1">Ambulans / Medis</h3>
+        <p id="callServiceNumber" class="font-mono text-3xl font-extrabold text-rose-600 mt-2">118 / 119</p>
+      </div>
+      <p class="text-xs text-slate-500 leading-relaxed">
+        Pastikan Anda berada di tempat aman dan siap menyebutkan lokasi kejadian serta kondisi darurat secara singkat.
+      </p>
+      <div class="flex gap-2.5">
+        <button onclick="copyTextToClipboard(document.getElementById('callServiceNumber').innerText, 'Nomor darurat disalin!')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 rounded-xl text-xs">
+          Salin Nomor
+        </button>
+        <button onclick="closeModal('emergencyCallModal')" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl text-xs">
+          Tutup Panggilan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Ubah Wilayah Aktif -->
+  <div id="regionModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-base text-slate-900">Pilih Wilayah Layanan</h3>
+        <button onclick="closeModal('regionModal')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <input type="text" id="regionInput" placeholder="Ketik nama kota/kabupaten Anda..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+      <div class="flex flex-wrap gap-1.5">
+        <button onclick="setRegion('Situbondo & Sekitarnya')" class="text-xs bg-civic-50 text-civic-700 px-2.5 py-1 rounded-lg font-medium">Situbondo</button>
+        <button onclick="setRegion('Banyuwangi & Sekitarnya')" class="text-xs bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg font-medium">Banyuwangi</button>
+        <button onclick="setRegion('Surabaya & Sekitarnya')" class="text-xs bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg font-medium">Surabaya</button>
+        <button onclick="setRegion('Malang Raya')" class="text-xs bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg font-medium">Malang</button>
+      </div>
+      <button onclick="saveCustomRegion()" class="w-full bg-civic-600 text-white font-bold py-2.5 rounded-xl text-xs">Simpan Wilayah</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- JavaScript Application Logic -->
+  <script>
+    // =========================================================
+    // 1. STATE & DATA DEFAULT (LOCALSTORAGE PERSISTENCE)
+    // =========================================================
+    const STORAGE_KEYS = {
+      REPORTS: 'layananwarga_reports_v1',
+      UPVOTED: 'layananwarga_upvoted_v1',
+      AID: 'layananwarga_mutual_aid_v1',
+      BILLS: 'layananwarga_bills_v1',
+      REGION: 'layananwarga_region_v1'
+    };
+
+    const defaultReports = [
+      {
+        id: 'rep-1',
+        title: 'Lampu Penerangan Jalan Umum (PJU) Padam Total',
+        category: 'Lampu Jalan (PJU)',
+        urgency: 'Tinggi',
+        location: 'Jl. Basuki Rahmat (Depan SMPN 1), Situbondo',
+        description: 'Tiga titik lampu jalan mati sejak 3 hari lalu. Kondisi sangat gelap saat malam hari dan rawan kecelakaan bagi pengendara motor maupun pejalan kaki.',
+        author: 'Hendra Wijaya',
+        status: 'Diproses',
+        upvotes: 28,
+        createdAt: '2 jam lalu',
+        photo: null
+      },
+      {
+        id: 'rep-2',
+        title: 'Jalan Berlubang Cukup Dalam di Jalur Utama',
+        category: 'Jalan & Jembatan',
+        urgency: 'Tinggi',
+        location: 'Jl. Raya Panarukan KM 3, Situbondo',
+        description: 'Lubang berdiameter sekitar 80cm dengan kedalaman 15cm tertutup genangan saat hujan. Sudah beberapa kali membuat pengendara oleng.',
+        author: 'Siti Aminah',
+        status: 'Menunggu',
+        upvotes: 42,
+        createdAt: '5 jam lalu',
+        photo: null
+      },
+      {
+        id: 'rep-3',
+        title: 'Saluran Drainase Tersumbat Sampah Plastik & Ranting',
+        category: 'Saluran Air / Banjir',
+        urgency: 'Sedang',
+        location: 'Perumahan Panji Permai Blok C, Situbondo',
+        description: 'Air selokan meluap ke badan jalan setiap hujan deras karena gorong-gorong tersumbat endapan lumpur dan sampah.',
+        author: 'Ketua RT 04 / RW 02',
+        status: 'Selesai',
+        upvotes: 19,
+        createdAt: '1 hari lalu',
+        photo: null
+      },
+      {
+        id: 'rep-4',
+        title: 'Tumpukan Sampah Liar di Bahu Jalan',
+        category: 'Sampah & Kebersihan',
+        urgency: 'Sedang',
+        location: 'Jl. Argopuro Gang 2, Mimbaan, Situbondo',
+        description: 'Banyak warga luar membuang sampah rumah tangga di lahan kosong pinggir jalan sehingga menimbulkan bau menyengat.',
+        author: 'Rizky Pratama',
+        status: 'Diproses',
+        upvotes: 15,
+        createdAt: '2 hari lalu',
+        photo: null
+      }
+    ];
+
+    const defaultMutualAid = [
+      {
+        id: 'aid-1',
+        type: 'Butuh Bantuan',
+        category: 'Donor Darah',
+        title: 'Dibutuhkan Segera Pendonor Darah Golongan O+ (2 Kantong)',
+        description: 'Untuk pasien operasi di RSUD dr. Abdoer Rahem Situbondo. Bagi warga yang sehat dan memenuhi syarat mohon bantuannya.',
+        location: 'RSUD Abdoer Rahem, Situbondo',
+        contact: '0813-3644-1120',
+        author: 'Keluarga Bpk. Darmawan',
+        time: '30 menit lalu'
+      },
+      {
+        id: 'aid-2',
+        type: 'Tawarkan Bantuan',
+        category: 'Pinjam Alat Medis',
+        title: 'Pinjamkan Gratis Kursi Roda & Tabung Oksigen 1m³',
+        description: 'Tersedia 2 unit kursi roda standar dan 1 tabung oksigen lengkap dengan regulator untuk warga yang sedang sakit/pemulihan.',
+        location: 'Kelurahan Patokan, Situbondo',
+        contact: '0852-3310-8899',
+        author: 'Relawan Peduli Sehat',
+        time: '3 jam lalu'
+      },
+      {
+        id: 'aid-3',
+        type: 'Tawarkan Bantuan',
+        category: 'Berbagi Makanan / Sembako',
+        title: 'Jumat Berkah & Berbagi 40 Paket Nasi Hangat Siap Santap',
+        description: 'Dibagikan gratis untuk pekerja harian, tukang becak, dan warga yang membutuhkan mulai pukul 11.30 WIB.',
+        location: 'Masjid Agung Al-Abror, Situbondo',
+        contact: '0812-4988-7712',
+        author: 'Komunitas Pemuda Berbagi',
+        time: '5 jam lalu'
+      },
+      {
+        id: 'aid-4',
+        type: 'Butuh Bantuan',
+        category: 'Jasa Sukarela / Tenaga',
+        title: 'Bantuan Tenaga Kerja Bakti Bersihkan Musholla Pasca Hujan',
+        description: 'Mengajak 5–8 relawan warga sekitar untuk membantu membersihkan lumpur di halaman Musholla Al-Ikhlas besok pagi jam 07.00.',
+        location: 'Desa Kilensari, Panarukan',
+        contact: '0878-5521-4090',
+        author: 'Takmir Musholla Al-Ikhlas',
+        time: '1 hari lalu'
+      }
+    ];
+
+    const defaultBills = [
+      { id: 'bill-1', name: 'Token / Tagihan Listrik PLN', dueDay: 20, amount: 275000, paid: false },
+      { id: 'bill-2', name: 'Air Bersih PDAM', dueDay: 15, amount: 85000, paid: true },
+      { id: 'bill-3', name: 'Iuran BPJS Kesehatan Keluarga', dueDay: 10, amount: 140000, paid: false }
+    ];
+
+    const emergencyServices = [
+      { name: 'Ambulans & Gawat Darurat Medis', number: '118 / 119', desc: 'Penanganan medis darurat & evakuasi pasien', icon: 'ambulance', color: 'rose' },
+      { name: 'Pemadam Kebakaran (Damkar)', number: '113', desc: 'Kebakaran, evakuasi hewan liar & penyelamatan', icon: 'flame', color: 'orange' },
+      { name: 'Kepolisian (Polri)', number: '110', desc: 'Laporan kriminalitas, kecelakaan & gangguan kamtibmas', icon: 'shield-alert', color: 'blue' },
+      { name: 'Basarnas / Posko Bencana & SAR', number: '115', desc: 'Bencana alam, banjir, orang hilang & pencarian', icon: 'life-buoy', color: 'amber' },
+      { name: 'Gangguan Listrik PLN', number: '123', desc: 'Kabel putus, gardu meledak & pemadaman listrik', icon: 'zap', color: 'yellow' },
+      { name: 'Layanan Air Bersih PDAM', number: '(0338) 671425', desc: 'Pipa bocor utama & gangguan distribusi air warga', icon: 'droplets', color: 'cyan' }
+    ];
+
+    const publicFacilities = [
+      { name: 'RSUD dr. Abdoer Rahem', type: 'Rumah Sakit', address: 'Jl. Anggrek No. 68, Patokan, Situbondo', hours: 'Buka 24 Jam (IGD)', phone: '(0338) 673293' },
+      { name: 'RS Elizabeth Situbondo', type: 'Rumah Sakit', address: 'Jl. WR Supratman No. 2, Situbondo', hours: 'Buka 24 Jam (IGD)', phone: '(0338) 671174' },
+      { name: 'Puskesmas Panji', type: 'Puskesmas', address: 'Jl. Raya Banyuwangi, Mimbaan, Panji', hours: '07.00 – 21.00 WIB (UGD 24J)', phone: '(0338) 674118' },
+      { name: 'Puskesmas Besuki', type: 'Puskesmas', address: 'Jl. Raya Besuki No. 12, Situbondo', hours: 'Buka 24 Jam (UGD)', phone: '(0338) 891118' },
+      { name: 'Apotek Kimia Farma Sudirman', type: 'Apotek 24 Jam', address: 'Jl. PB Sudirman No. 45, Situbondo', hours: 'Buka 24 Jam', phone: '0811-3456-119' },
+      { name: 'Polres Situbondo (SPKT)', type: 'Kantor Polisi', address: 'Jl. PB Sudirman No. 30, Patokan, Situbondo', hours: 'Siaga 24 Jam', phone: '(0338) 671110' }
+    ];
+
+    // Load State from localStorage
+    let reports = JSON.parse(localStorage.getItem(STORAGE_KEYS.REPORTS)) || defaultReports;
+    let upvotedIds = JSON.parse(localStorage.getItem(STORAGE_KEYS.UPVOTED)) || [];
+    let mutualAids = JSON.parse(localStorage.getItem(STORAGE_KEYS.AID)) || defaultMutualAid;
+    let bills = JSON.parse(localStorage.getItem(STORAGE_KEYS.BILLS)) || defaultBills;
+    let currentRegion = localStorage.getItem(STORAGE_KEYS.REGION) || 'Situbondo & Sekitarnya';
+    let currentAidTypeFilter = 'Semua';
+    let uploadedPhotoBase64 = null;
+
+    // Appliances state for PLN calculator
+    let appliances = [
+      { id: 1, name: 'Lampu LED Rumah (6 Titik)', watt: 60, hours: 10 },
+      { id: 2, name: 'Kulkas 2 Pintu', watt: 120, hours: 24 },
+      { id: 3, name: 'Kipas Angin / AC Kamar', watt: 350, hours: 6 },
+      { id: 4, name: 'Rice Cooker & Dispenser', watt: 300, hours: 3 }
+    ];
+
+    // =========================================================
+    // 2. NAVIGATION & UI HELPERS
+    // =========================================================
+    function switchTab(tabName) {
+      // Hide all tabs
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      const activeSection = document.getElementById(`tab-${tabName}`);
+      if (activeSection) {
+        activeSection.classList.remove('hidden');
+      }
+
+      // Update Desktop Nav styling
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add('bg-white', 'text-civic-700', 'shadow-sm', 'font-semibold');
+          btn.classList.remove('text-slate-600', 'font-medium');
+        } else {
+          btn.classList.remove('bg-white', 'text-civic-700', 'shadow-sm', 'font-semibold');
+          btn.classList.add('text-slate-600', 'font-medium');
+        }
+      });
+
+      // Update Mobile Nav styling
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add('bg-civic-50', 'text-civic-700', 'font-semibold');
+          btn.classList.remove('text-slate-600', 'font-medium');
+        } else {
+          btn.classList.remove('bg-civic-50', 'text-civic-700', 'font-semibold');
+          btn.classList.add('text-slate-600', 'font-medium');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const bgClass = type === 'success' ? 'bg-slate-900 text-white border-emerald-500' : 'bg-civic-800 text-white border-civic-400';
+      const iconName = type === 'success' ? 'check-circle-2' : 'info';
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border-l-4 text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${bgClass}`;
+      toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>${message}</span>`;
+
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function copyTextToClipboard(text, successMsg = 'Teks berhasil disalin!') {
+      const tempInput = document.createElement('input');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('Gagal menyalin teks', 'info');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // Region selector
+    function openRegionModal() {
+      document.getElementById('regionInput').value = currentRegion;
+      openModal('regionModal');
+    }
+    function setRegion(val) {
+      currentRegion = val;
+      localStorage.setItem(STORAGE_KEYS.REGION, currentRegion);
+      document.getElementById('activeRegionBadge').innerText = currentRegion;
+      closeModal('regionModal');
+      showToast(`Wilayah layanan diubah ke ${currentRegion}`);
+    }
+    function saveCustomRegion() {
+      const val = document.getElementById('regionInput').value.trim();
+      if (val) setRegion(val);
+    }
+
+    // =========================================================
+    // 3. DASHBOARD & STATISTICS RENDERING
+    // =========================================================
+    function updateDashboardStats() {
+      const totalReports = reports.length;
+      const resolvedReports = reports.filter(r => r.status === 'Selesai').length;
+      const totalUpvotes = reports.reduce((acc, r) => acc + r.upvotes, 0);
+      const activeAid = mutualAids.length;
+
+      document.getElementById('statTotalReports').innerText = totalReports;
+      document.getElementById('statResolvedReports').innerText = resolvedReports;
+      document.getElementById('statMutualAid').innerText = activeAid;
+      document.getElementById('statTotalUpvotes').innerText = totalUpvotes;
+
+      // Category Chart
+      const categories = [
+        'Jalan & Jembatan',
+        'Lampu Jalan (PJU)',
+        'Sampah & Kebersihan',
+        'Saluran Air / Banjir',
+        'Fasilitas Taman / Umum'
+      ];
+      const colors = ['bg-civic-600', 'bg-amber-500', 'bg-emeraldCivic-500', 'bg-indigo-500', 'bg-rose-500'];
+      const chartContainer = document.getElementById('categoryChartContainer');
+      chartContainer.innerHTML = '';
+
+      categories.forEach((cat, idx) => {
+        const count = reports.filter(r => r.category === cat).length;
+        const pct = totalReports > 0 ? Math.round((count / totalReports) * 100) : 0;
+        chartContainer.innerHTML += `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-medium text-slate-700">${cat}</span>
+              <span class="font-bold text-slate-900">${count} <span class="text-slate-400 font-normal">(${pct}%)</span></span>
+            </div>
+            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+              <div class="${colors[idx % colors.length]} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      });
+
+      // Recent Feed on Dashboard
+      const feedContainer = document.getElementById('dashboardRecentFeed');
+      feedContainer.innerHTML = '';
+
+      const topReport = [...reports].sort((a, b) => b.upvotes - a.upvotes)[0];
+      const urgentAid = mutualAids[0];
+
+      if (topReport) {
+        feedContainer.innerHTML += `
+          <div onclick="switchTab('lapor')" class="cursor-pointer p-4 rounded-xl border border-slate-200 hover:border-civic-300 bg-slate-50/60 transition flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-civic-100 text-civic-700">Prioritas Warga</span>
+                <span class="text-xs font-bold text-civic-700 flex items-center gap-1"><i data-lucide="thumbs-up" class="w-3 h-3"></i> ${topReport.upvotes}</span>
+              </div>
+              <h4 class="font-bold text-sm text-slate-900 line-clamp-1">${topReport.title}</h4>
+              <p class="text-xs text-slate-500 mt-1 line-clamp-2">${topReport.description}</p>
+            </div>
+            <div class="text-[11px] text-slate-400 flex items-center gap-1 pt-1">
+              <i data-lucide="map-pin" class="w-3 h-3 text-civic-500"></i> ${topReport.location}
+            </div>
+          </div>
+        `;
+      }
+
+      if (urgentAid) {
+        feedContainer.innerHTML += `
+          <div onclick="switchTab('bantu')" class="cursor-pointer p-4 rounded-xl border border-slate-200 hover:border-emeraldCivic-300 bg-emeraldCivic-50/30 transition flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${urgentAid.type === 'Butuh Bantuan' ? 'bg-rose-100 text-rose-700' : 'bg-emeraldCivic-100 text-emeraldCivic-700'}">${urgentAid.type}</span>
+                <span class="text-[11px] text-slate-400">${urgentAid.time}</span>
+              </div>
+              <h4 class="font-bold text-sm text-slate-900 line-clamp-1">${urgentAid.title}</h4>
+              <p class="text-xs text-slate-500 mt-1 line-clamp-2">${urgentAid.description}</p>
+            </div>
+            <div class="text-[11px] text-emeraldCivic-700 font-semibold flex items-center gap-1 pt-1">
+              <i data-lucide="heart-handshake" class="w-3 h-3"></i> ${urgentAid.category} • ${urgentAid.location}
+            </div>
+          </div>
+        `;
+      }
+
+      lucide.createIcons();
+    }
+
+    // =========================================================
+    // 4. LAPOR FASILITAS UMUM LOGIC
+    // =========================================================
+    function fillLocationSample(loc) {
+      document.getElementById('reportLocation').value = loc;
+    }
+
+    function handlePhotoPreview(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      document.getElementById('photoFileName').innerText = file.name;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        uploadedPhotoBase64 = e.target.result;
+        document.getElementById('photoPreviewImg').src = uploadedPhotoBase64;
+        document.getElementById('photoPreviewBox').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearPhotoPreview() {
+      uploadedPhotoBase64 = null;
+      document.getElementById('reportPhotoInput').value = '';
+      document.getElementById('photoFileName').innerText = 'Klik untuk pilih foto dokumentasi';
+      document.getElementById('photoPreviewBox').classList.add('hidden');
+    }
+
+    document.getElementById('civicReportForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const newReport = {
+        id: 'rep-' + Date.now(),
+        title: document.getElementById('reportTitle').value.trim(),
+        category: document.getElementById('reportCategory').value,
+        urgency: document.getElementById('reportUrgency').value,
+        location: document.getElementById('reportLocation').value.trim(),
+        description: document.getElementById('reportDescription').value.trim(),
+        author: document.getElementById('reportAuthor').value.trim() || 'Warga Peduli',
+        status: 'Menunggu',
+        upvotes: 1,
+        createdAt: 'Baru saja',
+        photo: uploadedPhotoBase64
+      };
+
+      reports.unshift(newReport);
+      upvotedIds.push(newReport.id);
+      saveReportsState();
+
+      this.reset();
+      clearPhotoPreview();
+      renderReports();
+      updateDashboardStats();
+      showToast('Laporan berhasil dikirim & dipublikasikan ke papan warga!');
+    });
+
+    function toggleUpvote(reportId) {
+      const report = reports.find(r => r.id === reportId);
+      if (!report) return;
+
+      const idx = upvotedIds.indexOf(reportId);
+      if (idx === -1) {
+        report.upvotes += 1;
+        upvotedIds.push(reportId);
+        showToast('Dukungan ditambahkan! Laporan naik prioritas.');
+      } else {
+        report.upvotes = Math.max(0, report.upvotes - 1);
+        upvotedIds.splice(idx, 1);
+      }
+
+      saveReportsState();
+      renderReports();
+      updateDashboardStats();
+    }
+
+    function cycleReportStatus(reportId) {
+      const order = ['Menunggu', 'Diproses', 'Selesai'];
+      const report = reports.find(r => r.id === reportId);
+      if (!report) return;
+      const nextStatus = order[(order.indexOf(report.status) + 1) % order.length];
+      report.status = nextStatus;
+      saveReportsState();
+      renderReports();
+      updateDashboardStats();
+      showToast(`Status laporan diperbarui menjadi "${nextStatus}"`);
+    }
+
+    function saveReportsState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.REPORTS, JSON.stringify(reports));
+        localStorage.setItem(STORAGE_KEYS.UPVOTED, JSON.stringify(upvotedIds));
+      } catch (e) {
+        // Fallback jika foto terlalu besar untuk localStorage
+        const reportsWithoutBigPhotos = reports.map(r => ({ ...r, photo: null }));
+        localStorage.setItem(STORAGE_KEYS.REPORTS, JSON.stringify(reportsWithoutBigPhotos));
+      }
+    }
+
+    function renderReports() {
+      const query = document.getElementById('searchReportInput').value.toLowerCase();
+      const statusFilter = document.getElementById('filterReportStatus').value;
+      const sortBy = document.getElementById('sortReportSelect').value;
+
+      let filtered = reports.filter(r => {
+        const matchQuery = r.title.toLowerCase().includes(query) || r.location.toLowerCase().includes(query) || r.category.toLowerCase().includes(query);
+        const matchStatus = statusFilter === 'Semua' || r.status === statusFilter;
+        return matchQuery && matchStatus;
+      });
+
+      if (sortBy === 'upvotes') {
+        filtered.sort((a, b) => b.upvotes - a.upvotes);
+      }
+
+      const container = document.getElementById('reportsListContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white p-10 rounded-2xl border border-slate-200 text-center space-y-2">
+            <i data-lucide="search-x" class="w-10 h-10 text-slate-300 mx-auto"></i>
+            <p class="font-bold text-slate-700 text-sm">Tidak ada laporan yang sesuai filter</p>
+            <p class="text-xs text-slate-400">Coba ubah kata kunci pencarian atau filter status.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = filtered.map(r => {
+        const isUpvoted = upvotedIds.includes(r.id);
+        const statusStyles = {
+          'Menunggu': 'bg-amber-100 text-amber-800 border-amber-200',
+          'Diproses': 'bg-civic-100 text-civic-800 border-civic-200',
+          'Selesai': 'bg-emeraldCivic-100 text-emeraldCivic-800 border-emeraldCivic-200'
+        }[r.status] || 'bg-slate-100 text-slate-700';
+
+        const urgencyBadge = r.urgency === 'Tinggi'
+          ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700">Urgensi Tinggi</span>'
+          : '';
+
+        return `
+          <article class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700">${r.category}</span>
+                ${urgencyBadge}
+              </div>
+              <button onclick="cycleReportStatus('${r.id}')" title="Klik untuk simulasi ubah progres status" class="text-xs font-bold px-3 py-1 rounded-full border ${statusStyles} flex items-center gap-1.5 cursor-pointer hover:opacity-85 transition">
+                <span class="w-1.5 h-1.5 rounded-full bg-current"></span> ${r.status}
+              </button>
+            </div>
+
+            <div>
+              <h4 class="font-display font-bold text-base text-slate-900">${r.title}</h4>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">${r.description}</p>
+            </div>
+
+            ${r.photo ? `
+              <div class="rounded-xl overflow-hidden border border-slate-200 max-h-52 bg-slate-100">
+                <img src="${r.photo}" alt="Bukti Laporan" class="w-full h-full object-cover" />
+              </div>
+            ` : ''}
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100">
+              <div class="space-y-0.5">
+                <div class="text-xs font-medium text-slate-700 flex items-center gap-1.5">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-civic-600 shrink-0"></i> ${r.location}
+                </div>
+                <div class="text-[11px] text-slate-400">
+                  Dilaporkan oleh <strong class="text-slate-600">${r.author}</strong> • ${r.createdAt}
+                </div>
+              </div>
+
+              <button onclick="toggleUpvote('${r.id}')" class="self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition border ${isUpvoted ? 'bg-civic-600 text-white border-civic-600 shadow-sm' : 'bg-slate-50 hover:bg-civic-50 text-slate-700 border-slate-200'}">
+                <i data-lucide="thumbs-up" class="w-3.5 h-3.5"></i>
+                <span>Dukung (${r.upvotes})</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // =========================================================
+    // 5. DIREKTORI NOMOR DARURAT & LOKASI TERDEKAT
+    // =========================================================
+    function renderEmergencyCards() {
+      const grid = document.getElementById('emergencyCardsGrid');
+      const colorMap = {
+        rose: 'bg-rose-50 text-rose-600 border-rose-200',
+        orange: 'bg-orange-50 text-orange-600 border-orange-200',
+        blue: 'bg-blue-50 text-blue-600 border-blue-200',
+        amber: 'bg-amber-50 text-amber-600 border-amber-200',
+        yellow: 'bg-yellow-50 text-yellow-700 border-yellow-200',
+        cyan: 'bg-cyan-50 text-cyan-700 border-cyan-200'
+      };
+
+      grid.innerHTML = emergencyServices.map(srv => `
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+          <div class="flex items-start gap-3.5">
+            <div class="w-11 h-11 rounded-xl border ${colorMap[srv.color]} flex items-center justify-center shrink-0">
+              <i data-lucide="${srv.icon}" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-sm text-slate-900">${srv.name}</h3>
+              <p class="font-mono font-extrabold text-xl text-civic-700 mt-0.5">${srv.number}</p>
+              <p class="text-xs text-slate-500 mt-1">${srv.desc}</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+            <button onclick="copyTextToClipboard('${srv.number}', 'Nomor ${srv.name} (${srv.number}) disalin!')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin
+            </button>
+            <button onclick="triggerEmergencyCall('${srv.name}', '${srv.number}')" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="phone-call" class="w-3.5 h-3.5"></i> Panggil
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function triggerEmergencyCall(name, number) {
+      document.getElementById('callServiceName').innerText = name;
+      document.getElementById('callServiceNumber').innerText = number;
+      openModal('emergencyCallModal');
+    }
+
+    function renderFacilities() {
+      const q = document.getElementById('searchFacilityInput').value.toLowerCase();
+      const typeFilter = document.getElementById('filterFacilityType').value;
+
+      const filtered = publicFacilities.filter(f => {
+        const matchQ = f.name.toLowerCase().includes(q) || f.address.toLowerCase().includes(q);
+        const matchT = typeFilter === 'Semua' || f.type === typeFilter;
+        return matchQ && matchT;
+      });
+
+      const container = document.getElementById('facilitiesListContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 col-span-2 text-center py-6">Tidak ditemukan fasilitas yang sesuai pencarian.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(f => `
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white transition flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-civic-100 text-civic-800">${f.type}</span>
+              <span class="text-[11px] font-semibold text-emeraldCivic-700 flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emeraldCivic-500"></span> ${f.hours}
+              </span>
+            </div>
+            <h4 class="font-bold text-sm text-slate-900 mt-2">${f.name}</h4>
+            <p class="text-xs text-slate-500 mt-0.5 flex items-start gap-1">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5"></i> ${f.address}
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-200/70 text-xs">
+            <span class="font-mono font-semibold text-slate-700">${f.phone}</span>
+            <button onclick="copyTextToClipboard('${f.phone}', 'Nomor telepon ${f.name} disalin!')" class="text-civic-600 hover:text-civic-800 font-semibold flex items-center gap-1">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin No.
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    // =========================================================
+    // 6. PAPAN SALING BANTU & BERBAGI
+    // =========================================================
+    function openMutualAidModal() {
+      openModal('mutualAidModal');
+    }
+
+    function setAidTypeFilter(type) {
+      currentAidTypeFilter = type;
+      document.querySelectorAll('.aid-type-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm', 'font-bold');
+        btn.classList.add('text-slate-600', 'font-semibold');
+      });
+
+      const activeBtnId = type === 'Semua' ? 'aidTabAll' : (type === 'Butuh Bantuan' ? 'aidTabNeed' : 'aidTabOffer');
+      const activeBtn = document.getElementById(activeBtnId);
+      activeBtn.classList.add('bg-white', 'text-slate-900', 'shadow-sm', 'font-bold');
+      activeBtn.classList.remove('text-slate-600', 'font-semibold');
+
+      renderMutualAid();
+    }
+
+    document.getElementById('mutualAidForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const newAid = {
+        id: 'aid-' + Date.now(),
+        type: document.getElementById('aidType').value,
+        category: document.getElementById('aidCategory').value,
+        title: document.getElementById('aidTitle').value.trim(),
+        description: document.getElementById('aidDescription').value.trim(),
+        location: document.getElementById('aidLocation').value.trim(),
+        contact: document.getElementById('aidContact').value.trim(),
+        author: document.getElementById('aidAuthor').value.trim(),
+        time: 'Baru saja'
+      };
+
+      mutualAids.unshift(newAid);
+      localStorage.setItem(STORAGE_KEYS.AID, JSON.stringify(mutualAids));
+
+      this.reset();
+      closeModal('mutualAidModal');
+      renderMutualAid();
+      updateDashboardStats();
+      showToast('Postingan Saling Bantu berhasil diterbitkan!');
+    });
+
+    function openContactAidModal(aidId) {
+      const item = mutualAids.find(a => a.id === aidId);
+      if (!item) return;
+
+      const badge = document.getElementById('modalAidBadge');
+      badge.innerText = `${item.type} • ${item.category}`;
+      badge.className = item.type === 'Butuh Bantuan'
+        ? 'text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700'
+        : 'text-xs font-bold px-2.5 py-1 rounded-full bg-emeraldCivic-100 text-emeraldCivic-700';
+
+      document.getElementById('modalAidTitle').innerText = item.title;
+      document.getElementById('modalAidDesc').innerText = item.description;
+      document.getElementById('modalAidAuthor').innerText = item.author;
+      document.getElementById('modalAidLocation').innerText = item.location;
+      document.getElementById('modalAidPhone').innerText = item.contact;
+
+      document.getElementById('copyAidPhoneBtn').onclick = () => {
+        copyTextToClipboard(item.contact, `Kontak ${item.author} (${item.contact}) disalin!`);
+      };
+
+      document.getElementById('simulateWaBtn').onclick = () => {
+        copyTextToClipboard(item.contact, `Nomor WA disalin! Menghubungkan ke ${item.author}...`);
+        closeModal('contactAidModal');
+      };
+
+      openModal('contactAidModal');
+    }
+
+    function renderMutualAid() {
+      const catFilter = document.getElementById('filterAidCategory').value;
+
+      // Update counters
+      document.getElementById('countAidAll').innerText = mutualAids.length;
+      document.getElementById('countAidNeed').innerText = mutualAids.filter(a => a.type === 'Butuh Bantuan').length;
+      document.getElementById('countAidOffer').innerText = mutualAids.filter(a => a.type === 'Tawarkan Bantuan').length;
+
+      const filtered = mutualAids.filter(a => {
+        const matchType = currentAidTypeFilter === 'Semua' || a.type === currentAidTypeFilter;
+        const matchCat = catFilter === 'Semua' || a.category === catFilter;
+        return matchType && matchCat;
+      });
+
+      const grid = document.getElementById('mutualAidGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white p-10 rounded-2xl border border-slate-200 text-center space-y-2">
+            <i data-lucide="heart-off" class="w-10 h-10 text-slate-300 mx-auto"></i>
+            <p class="font-bold text-slate-700 text-sm">Belum ada postingan pada kategori ini</p>
+            <p class="text-xs text-slate-400">Jadilah yang pertama berbagi atau mengajukan kebutuhan bantuan.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      grid.innerHTML = filtered.map(a => {
+        const isNeed = a.type === 'Butuh Bantuan';
+        return `
+          <div class="bg-white p-5 rounded-2xl border ${isNeed ? 'border-rose-200/80' : 'border-emeraldCivic-200/80'} shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isNeed ? 'bg-rose-100 text-rose-700' : 'bg-emeraldCivic-100 text-emeraldCivic-700'}">
+                  ${a.type}
+                </span>
+                <span class="text-[11px] text-slate-400">${a.time}</span>
+              </div>
+              <div class="text-xs font-semibold text-civic-700">${a.category}</div>
+              <h4 class="font-display font-bold text-base text-slate-900 leading-snug">${a.title}</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">${a.description}</p>
+            </div>
+
+            <div class="space-y-3 pt-3 border-t border-slate-100">
+              <div class="text-[11px] text-slate-500 space-y-1">
+                <div class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i> ${a.location}</div>
+                <div class="flex items-center gap-1.5"><i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i> ${a.author}</div>
+              </div>
+              <button onclick="openContactAidModal('${a.id}')" class="w-full ${isNeed ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emeraldCivic-600 hover:bg-emeraldCivic-700'} text-white font-bold py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow-sm">
+                <i data-lucide="phone" class="w-3.5 h-3.5"></i> ${isNeed ? 'Bantu Sekarang' : 'Hubungi Warga'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // =========================================================
+    // 7. KALKULATOR LISTRIK PLN & PENGINGAT TAGIHAN
+    // =========================================================
+    function formatRupiah(num) {
+      return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+    }
+
+    function renderAppliances() {
+      const container = document.getElementById('applianceList');
+      container.innerHTML = appliances.map(item => `
+        <div class="grid grid-cols-12 gap-2 items-center bg-white p-2 rounded-lg border border-slate-200/80 text-xs">
+          <div class="col-span-5">
+            <input type="text" value="${item.name}" onchange="updateAppliance(${item.id}, 'name', this.value)" class="w-full font-medium text-slate-800 focus:outline-none" placeholder="Nama alat" />
+          </div>
+          <div class="col-span-3 flex items-center gap-1">
+            <input type="number" min="1" value="${item.watt}" onchange="updateAppliance(${item.id}, 'watt', this.value)" class="w-full border border-slate-200 rounded px-1.5 py-1 text-right font-mono" />
+            <span class="text-[10px] text-slate-400">W</span>
+          </div>
+          <div class="col-span-3 flex items-center gap-1">
+            <input type="number" min="0" max="24" step="0.5" value="${item.hours}" onchange="updateAppliance(${item.id}, 'hours', this.value)" class="w-full border border-slate-200 rounded px-1.5 py-1 text-right font-mono" />
+            <span class="text-[10px] text-slate-400">jam</span>
+          </div>
+          <div class="col-span-1 text-right">
+            <button type="button" onclick="removeAppliance(${item.id})" class="text-slate-400 hover:text-rose-500">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+      calculateElectricity();
+    }
+
+    function addApplianceRow() {
+      appliances.push({ id: Date.now(), name: 'Alat Elektronik Baru', watt: 100, hours: 2 });
+      renderAppliances();
+    }
+
+    function updateAppliance(id, field, value) {
+      const item = appliances.find(a => a.id === id);
+      if (!item) return;
+      item[field] = field === 'name' ? value : parseFloat(value) || 0;
+      calculateElectricity();
+    }
+
+    function removeAppliance(id) {
+      appliances = appliances.filter(a => a.id !== id);
+      renderAppliances();
+    }
+
+    function calculateElectricity() {
+      const tariff = parseFloat(document.getElementById('plnTariff').value) || 1444.70;
+      const totalWattHours = appliances.reduce((sum, item) => sum + (item.watt * item.hours), 0);
+      const dailyKwh = totalWattHours / 1000;
+      const dailyCost = dailyKwh * tariff;
+      const monthlyCost = dailyCost * 30;
+
+      document.getElementById('elecDailyKwh').innerText = dailyKwh.toFixed(2) + ' kWh';
+      document.getElementById('elecDailyCost').innerText = formatRupiah(dailyCost);
+      document.getElementById('elecMonthlyCost').innerText = formatRupiah(monthlyCost);
+    }
+
+    // Bill Reminders
+    document.getElementById('billReminderForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const newBill = {
+        id: 'bill-' + Date.now(),
+        name: document.getElementById('billName').value.trim(),
+        dueDay: parseInt(document.getElementById('billDueDay').value) || 1,
+        amount: parseFloat(document.getElementById('billAmount').value) || 0,
+        paid: false
+      };
+
+      bills.push(newBill);
+      localStorage.setItem(STORAGE_KEYS.BILLS, JSON.stringify(bills));
+      this.reset();
+      renderBills();
+      showToast('Pengingat tagihan rutin berhasil disimpan!');
+    });
+
+    function toggleBillPaid(id) {
+      const bill = bills.find(b => b.id === id);
+      if (!bill) return;
+      bill.paid = !bill.paid;
+      localStorage.setItem(STORAGE_KEYS.BILLS, JSON.stringify(bills));
+      renderBills();
+      showToast(bill.paid ? 'Tagihan ditandai Lunas!' : 'Status tagihan dikembalikan ke Belum Bayar.');
+    }
+
+    function deleteBill(id) {
+      bills = bills.filter(b => b.id !== id);
+      localStorage.setItem(STORAGE_KEYS.BILLS, JSON.stringify(bills));
+      renderBills();
+      showToast('Pengingat tagihan dihapus.', 'info');
+    }
+
+    function renderBills() {
+      const container = document.getElementById('billRemindersList');
+      let totalAmount = 0;
+
+      if (bills.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Belum ada pengingat tagihan tersimpan.</p>`;
+        document.getElementById('totalMonthlyBills').innerText = 'Rp 0';
+        return;
+      }
+
+      container.innerHTML = bills.map(b => {
+        totalAmount += b.amount;
+        return `
+          <div class="flex items-center justify-between p-3 rounded-xl border ${b.paid ? 'bg-emeraldCivic-50/40 border-emeraldCivic-200' : 'bg-white border-slate-200'}">
+            <div class="flex items-center gap-3">
+              <button onclick="toggleBillPaid('${b.id}')" class="w-5 h-5 rounded-md border flex items-center justify-center transition ${b.paid ? 'bg-emeraldCivic-600 border-emeraldCivic-600 text-white' : 'border-slate-300 hover:border-civic-500'}">
+                ${b.paid ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+              </button>
+              <div>
+                <p class="text-xs font-bold ${b.paid ? 'line-through text-slate-400' : 'text-slate-800'}">${b.name}</p>
+                <p class="text-[11px] text-slate-500">Jatuh tempo setiap tanggal <strong>${b.dueDay}</strong></p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-bold ${b.paid ? 'text-emeraldCivic-700' : 'text-slate-900'}">${formatRupiah(b.amount)}</span>
+              <button onclick="deleteBill('${b.id}')" class="text-slate-400 hover:text-rose-500">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('totalMonthlyBills').innerText = formatRupiah(totalAmount);
+      lucide.createIcons();
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEYS.REPORTS);
+      localStorage.removeItem(STORAGE_KEYS.UPVOTED);
+      localStorage.removeItem(STORAGE_KEYS.AID);
+      localStorage.removeItem(STORAGE_KEYS.BILLS);
+      reports = [...defaultReports];
+      upvotedIds = [];
+      mutualAids = [...defaultMutualAid];
+      bills = [...defaultBills];
+      initApp();
+      showToast('Data simulasi dikembalikan ke kondisi awal.');
+    }
+
+    // =========================================================
+    // 8. INITIALIZATION
+    // =========================================================
+    function initApp() {
+      document.getElementById('activeRegionBadge').innerText = currentRegion;
+      updateDashboardStats();
+      renderReports();
+      renderEmergencyCards();
+      renderFacilities();
+      renderMutualAid();
+      renderAppliances();
+      renderBills();
+      lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
