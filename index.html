@@ -9,60 +9,90 @@
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
+        :root {
+            --joy-scale: 1;
+            --joy-opacity: 0.96;
+            --joy-gap: 6px;
+        }
+
         * {
             box-sizing: border-box;
             user-select: none;
             -webkit-user-select: none;
             -webkit-touch-callout: none;
         }
+
         html, body {
             margin: 0;
             padding: 0;
             width: 100%;
-            min-height: 100dvh;
+            height: 100dvh;
+            max-height: 100dvh;
             background: radial-gradient(circle at top, #16213e 0%, #070a13 100%);
             color: #fff;
             font-family: 'Press Start 2P', monospace;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
-            overflow-x: hidden;
+            justify-content: space-between;
+            overflow: hidden;
             touch-action: manipulation;
         }
 
-        /* 32-Bit Arcade Cabinet CRT Monitor Frame */
+        /* Adaptive Viewport Layout Wrapper */
+        .game-shell {
+            width: 100%;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: env(safe-area-inset-top, 4px) env(safe-area-inset-right, 6px) env(safe-area-inset-bottom, 6px) env(safe-area-inset-left, 6px);
+        }
+
+        /* 32-Bit Arcade Cabinet CRT Monitor Frame with Dynamic Aspect Scaling */
         .arcade-cabinet {
             background: linear-gradient(160deg, #1e2d4f 0%, #0f172a 60%, #090e1a 100%);
-            border: 5px solid #334a7c;
-            border-radius: 26px;
-            padding: 12px;
+            border: 4px solid #334a7c;
+            border-radius: 22px;
+            padding: 8px 10px 6px 10px;
             box-shadow:
-                0 24px 60px rgba(0, 0, 0, 0.9),
+                0 18px 45px rgba(0, 0, 0, 0.9),
                 inset 0 2px 8px rgba(255, 255, 255, 0.18),
                 inset 0 -6px 14px rgba(0, 0, 0, 0.8);
-            width: 98vw;
-            max-width: 1020px;
+            /* Scales proportionally by both screen width AND available screen height */
+            width: min(98vw, calc((100dvh - 150px) * 16 / 9), 1060px);
             position: relative;
+            flex-shrink: 1;
+            transition: width 0.2s ease;
+        }
+
+        /* When on-screen joystick is hidden on desktop, CRT screen expands larger */
+        body.joy-hidden .arcade-cabinet {
+            width: min(98vw, calc((100dvh - 58px) * 16 / 9), 1180px);
         }
 
         .screen-bezel {
             position: relative;
             width: 100%;
             aspect-ratio: 16 / 9;
-            border-radius: 24px / 18px;
+            border-radius: 20px / 15px;
             overflow: hidden;
-            border: 5px solid #050810;
+            border: 4px solid #050810;
             background: #000;
             box-shadow:
                 inset 0 0 40px rgba(0, 0, 0, 0.95),
-                0 0 22px rgba(56, 189, 248, 0.2);
+                0 0 22px rgba(56, 189, 248, 0.22);
         }
 
         canvas {
             display: block;
             width: 100%;
             height: 100%;
+            object-fit: contain;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
         }
 
         /* Subtle 32-Bit Scanlines & Glass Glare */
@@ -74,126 +104,624 @@
                 linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.14) 50%),
                 radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.45) 100%);
             background-size: 100% 3px, 100% 100%;
-            border-radius: 20px / 14px;
+            border-radius: 18px / 13px;
         }
 
-        /* Arcade Tactile Buttons */
+        /* Controller Dock */
+        .controller-dock {
+            width: min(99vw, 1060px);
+            opacity: var(--joy-opacity);
+            transition: opacity 0.15s ease, transform 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        body.joy-hidden .controller-dock {
+            display: none !important;
+        }
+
+        .joy-cluster {
+            display: flex;
+            align-items: center;
+            gap: var(--joy-gap);
+        }
+
+        /* Arcade Tactile Buttons scaled by --joy-scale */
         .pad-btn {
             font-family: 'Press Start 2P', monospace;
-            border-bottom: 4px solid rgba(0, 0, 0, 0.6);
+            border-bottom: 4px solid rgba(0, 0, 0, 0.65);
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
             transition: transform 0.05s ease, filter 0.08s ease;
-            touch-action: manipulation;
+            touch-action: none;
+            width: calc(48px * var(--joy-scale));
+            height: calc(50px * var(--joy-scale));
+            font-size: calc(8.5px * var(--joy-scale));
         }
+
+        .pad-btn-wide {
+            width: calc(54px * var(--joy-scale));
+        }
+
+        .pad-btn-start {
+            width: auto;
+            height: calc(42px * var(--joy-scale));
+            padding: 0 calc(12px * var(--joy-scale));
+            font-size: calc(8px * var(--joy-scale));
+        }
+
         .pad-btn:active, .pad-btn.active {
             transform: translateY(3px);
             border-bottom-width: 1px;
-            filter: brightness(1.3);
+            filter: brightness(1.35);
         }
 
-        @media (max-width: 640px) {
+        /* Mobile Landscape Optimization (Short Height Screens like Android Landscape) */
+        @media (max-height: 520px) and (orientation: landscape) {
+            .game-shell {
+                justify-content: center;
+                padding: 2px 6px;
+                gap: 2px;
+            }
             .arcade-cabinet {
-                padding: 6px;
-                border-radius: 16px;
-                border-width: 3px;
-                width: 99vw;
+                width: min(96vw, calc((100dvh - 38px) * 16 / 9));
+                padding: 4px 6px;
+                border-width: 2px;
+                border-radius: 12px;
             }
             .screen-bezel {
-                border-radius: 12px;
+                border-width: 2px;
+                border-radius: 10px;
+            }
+            .controller-dock {
+                position: fixed;
+                bottom: 6px;
+                left: 0;
+                right: 0;
+                width: 100%;
+                pointer-events: none;
+                z-index: 25;
+                padding: 0 8px;
+            }
+            .controller-dock-inner {
+                background: transparent !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+            .controller-dock .pad-btn,
+            .controller-dock .pad-btn-start {
+                pointer-events: auto;
+                box-shadow: 0 4px 14px rgba(0,0,0,0.85);
+            }
+            .footer-guide {
+                display: none !important;
+            }
+        }
+
+        /* Mobile Portrait Optimization */
+        @media (max-width: 640px) and (orientation: portrait) {
+            .arcade-cabinet {
+                width: 98vw;
+                padding: 6px;
+                border-radius: 14px;
                 border-width: 3px;
             }
+            .screen-bezel {
+                border-radius: 10px;
+                border-width: 3px;
+            }
+            .controller-dock-row {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px;
+            }
+            .pad-btn {
+                width: calc(43px * var(--joy-scale));
+                height: calc(48px * var(--joy-scale));
+                font-size: calc(7.5px * var(--joy-scale));
+            }
+            .pad-btn-wide {
+                width: calc(48px * var(--joy-scale));
+            }
+        }
+
+        /* Custom Range Slider for Retro Settings */
+        input[type="range"].retro-range {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #1e293b;
+            height: 8px;
+            border-radius: 6px;
+            border: 1px solid #475569;
+        }
+        input[type="range"].retro-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            background: #facc15;
+            border: 2px solid #0f172a;
+            cursor: pointer;
         }
     </style>
 </head>
-<body class="py-2 px-1 sm:px-3">
+<body>
 
-    <!-- 32-BIT ARCADE MONITOR -->
-    <div class="arcade-cabinet">
-        <div class="screen-bezel">
-            <canvas id="gameCanvas" width="960" height="540"></canvas>
-            <div class="crt-glass"></div>
+    <div class="game-shell">
+        <!-- 32-BIT ARCADE MONITOR -->
+        <div class="arcade-cabinet">
+            <div class="screen-bezel">
+                <canvas id="gameCanvas" width="960" height="540"></canvas>
+                <div class="crt-glass"></div>
+            </div>
+
+            <!-- Hardware Status & Quick Toggle Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-1.5 px-1 sm:px-3 pt-1.5 text-[7px] sm:text-[9px] text-slate-300">
+                <div class="flex items-center gap-1.5">
+                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+                    <span class="tracking-wider text-cyan-300 hidden md:inline">NEO-ARCADE 32-BIT</span>
+                    <span id="deviceBadge" class="bg-slate-800 border border-slate-600 px-1.5 py-0.5 rounded text-[7px] text-amber-300">PC / HP</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1 sm:gap-2">
+                    <button id="bgmBtn" class="bg-slate-800/90 hover:bg-slate-700 border border-slate-600 px-1.5 sm:px-2 py-1 rounded text-yellow-300 cursor-pointer">🎵 BGM</button>
+                    <button id="sfxBtn" class="bg-slate-800/90 hover:bg-slate-700 border border-slate-600 px-1.5 sm:px-2 py-1 rounded text-emerald-300 cursor-pointer">🔊 SFX</button>
+                    <button id="vibeBtn" class="bg-slate-800/90 hover:bg-slate-700 border border-slate-600 px-1.5 sm:px-2 py-1 rounded text-pink-300 cursor-pointer">📳 GETAR</button>
+                    <button id="modeBtn" class="bg-indigo-900/90 hover:bg-indigo-800 border border-indigo-500 px-1.5 sm:px-2 py-1 rounded text-cyan-200 cursor-pointer">1P VS CPU</button>
+                    <button id="onlineBtn" class="bg-emerald-700/95 hover:bg-emerald-600 border border-emerald-400 px-1.5 sm:px-2 py-1 rounded text-white font-bold cursor-pointer">🌐 ONLINE</button>
+                    <button id="settingsBtn" class="bg-amber-600/95 hover:bg-amber-500 border border-amber-300 px-1.5 sm:px-2 py-1 rounded text-slate-950 font-bold cursor-pointer">⚙ KONTROL</button>
+                    <button id="fullBtn" class="bg-slate-800/90 hover:bg-slate-700 border border-slate-500 px-1.5 sm:px-2 py-1 rounded text-white cursor-pointer">⛶ FULL</button>
+                </div>
+            </div>
         </div>
 
-        <!-- Hardware Status & Quick Toggle Bar -->
-        <div class="flex flex-wrap items-center justify-between gap-2 px-2 sm:px-4 pt-2 text-[8px] sm:text-[10px] text-slate-300">
-            <div class="flex items-center gap-2">
-                <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
-                <span class="tracking-wider text-cyan-300">NEO-ARCADE 32-BIT SYSTEM</span>
-            </div>
-            <div class="flex items-center gap-2 sm:gap-4">
-                <button id="bgmBtn" class="bg-slate-800/90 hover:bg-slate-700 border border-slate-600 px-2 py-1 rounded text-yellow-300 cursor-pointer">🎵 BGM: ON</button>
-                <button id="sfxBtn" class="bg-slate-800/90 hover:bg-slate-700 border border-slate-600 px-2 py-1 rounded text-emerald-300 cursor-pointer">🔊 SFX: ON</button>
-                <button id="vibeBtn" class="bg-slate-800/90 hover:bg-slate-700 border border-slate-600 px-2 py-1 rounded text-pink-300 cursor-pointer">📳 GETAR: ON</button>
-                <button id="modeBtn" class="bg-indigo-900/90 hover:bg-indigo-800 border border-indigo-500 px-2 py-1 rounded text-cyan-200 cursor-pointer">1P VS CPU</button>
+        <!-- RESPONSIVE CUSTOMIZABLE DUAL-THUMB ARCADE CONTROLLER (ANDROID / TABLET / PC) -->
+        <div id="controllerDock" class="controller-dock px-1">
+            <div class="controller-dock-inner bg-slate-900/95 border-2 border-slate-700/90 rounded-2xl p-2 sm:p-2.5 shadow-2xl">
+                <div id="controllerDockRow" class="controller-dock-row flex items-center justify-between gap-2">
+                    <!-- Left Thumb: D-Pad + Jump + Guard -->
+                    <div id="dpadCluster" class="joy-cluster">
+                        <button data-ctrl="left" class="pad-btn bg-slate-700 hover:bg-slate-600 text-white rounded-xl text-sm flex items-center justify-center">◀</button>
+                        <button data-ctrl="right" class="pad-btn bg-slate-700 hover:bg-slate-600 text-white rounded-xl text-sm flex items-center justify-center">▶</button>
+                        <button data-ctrl="jump" class="pad-btn pad-btn-wide bg-gradient-to-b from-emerald-500 to-emerald-700 text-white rounded-xl flex flex-col items-center justify-center gap-0.5">
+                            <span>⬆</span>
+                            <span>JUMP</span>
+                        </button>
+                        <button data-ctrl="guard" class="pad-btn pad-btn-wide bg-amber-600 hover:bg-amber-500 text-white rounded-xl flex flex-col items-center justify-center gap-0.5">
+                            <span>🛡</span>
+                            <span>BLOCK</span>
+                        </button>
+                    </div>
+
+                    <!-- Center: Start / Pause -->
+                    <button id="startPauseBtn" class="pad-btn pad-btn-start bg-gradient-to-b from-indigo-500 to-indigo-700 hover:from-indigo-400 hover:to-indigo-600 text-yellow-300 rounded-xl border border-indigo-300/40">
+                        START / PAUSE
+                    </button>
+
+                    <!-- Right Thumb: 3 Punch Buttons + Kick Button -->
+                    <div id="actionCluster" class="joy-cluster">
+                        <button data-ctrl="jab" class="pad-btn bg-gradient-to-b from-sky-500 to-sky-700 text-white rounded-xl flex flex-col items-center justify-center gap-0.5">
+                            <span class="font-bold">JAB</span>
+                            <span id="hint-jab" class="text-[6.5px] text-sky-200">[J]</span>
+                        </button>
+                        <button data-ctrl="cross" class="pad-btn bg-gradient-to-b from-blue-500 to-blue-700 text-white rounded-xl flex flex-col items-center justify-center gap-0.5">
+                            <span class="font-bold">HOOK</span>
+                            <span id="hint-cross" class="text-[6.5px] text-blue-200">[K]</span>
+                        </button>
+                        <button data-ctrl="upper" class="pad-btn pad-btn-wide bg-gradient-to-b from-rose-500 to-rose-700 text-white rounded-xl flex flex-col items-center justify-center gap-0.5">
+                            <span class="font-bold">UPPER</span>
+                            <span id="hint-upper" class="text-[6.5px] text-rose-200">[L]</span>
+                        </button>
+                        <button data-ctrl="kick" class="pad-btn pad-btn-wide bg-gradient-to-b from-purple-500 to-purple-700 text-white rounded-xl flex flex-col items-center justify-center gap-0.5 border border-purple-300/40">
+                            <span class="font-bold">KICK</span>
+                            <span id="hint-kick" class="text-[6.5px] text-purple-200">[I]</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Compact Dynamic Control Guide -->
+                <div id="footerGuide" class="footer-guide hidden sm:flex justify-between items-center mt-1.5 pt-1.5 border-t border-slate-800 text-[7.5px] text-slate-400">
+                    <div id="p1GuideText"><span class="text-cyan-400">P1 KEYBOARD:</span> [A/D] Gerak • [W] Lompat • [S] Block • [J] Jab • [K] Hook • [L] Upper • [I] Kick</div>
+                    <div><span class="text-purple-400">COMBO:</span> JAB→HOOK→KICK • LOMPAT+KICK</div>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- RESPONSIVE ERGONOMIC DUAL-THUMB ARCADE CONTROLLER (ANDROID / TABLET / PC) -->
-    <div class="w-full max-w-[1020px] mt-2 sm:mt-3 px-1">
-        <div class="bg-slate-900/95 border-2 border-slate-700/90 rounded-2xl p-2 sm:p-3 shadow-2xl">
-            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
-                <!-- Left Thumb: D-Pad + Jump + Guard -->
-                <div class="flex items-center gap-1.5 sm:gap-2">
-                    <button data-ctrl="left" class="pad-btn bg-slate-700 hover:bg-slate-600 active:bg-slate-500 text-white w-11 h-12 sm:w-13 sm:h-14 rounded-xl text-sm flex items-center justify-center">◀</button>
-                    <button data-ctrl="right" class="pad-btn bg-slate-700 hover:bg-slate-600 active:bg-slate-500 text-white w-11 h-12 sm:w-13 sm:h-14 rounded-xl text-sm flex items-center justify-center">▶</button>
-                    <button data-ctrl="jump" class="pad-btn bg-gradient-to-b from-emerald-500 to-emerald-700 text-white px-2.5 sm:px-3.5 h-12 sm:h-14 rounded-xl text-[8px] sm:text-[10px] flex flex-col items-center justify-center gap-1">
-                        <span>⬆</span>
-                        <span>JUMP</span>
-                    </button>
-                    <button data-ctrl="guard" class="pad-btn bg-amber-600 hover:bg-amber-500 text-white px-2.5 sm:px-3.5 h-12 sm:h-14 rounded-xl text-[8px] sm:text-[10px] flex flex-col items-center justify-center gap-1">
-                        <span>🛡</span>
-                        <span>BLOCK</span>
-                    </button>
+    <!-- ========================================================
+         INTERACTIVE CONTROL SETTINGS MODAL (JOYSTICK HP & KEYBOARD PC)
+         ======================================================== -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-2 sm:p-4">
+        <div class="bg-slate-900 border-4 border-cyan-500 rounded-2xl w-full max-w-2xl max-h-[92dvh] flex flex-col shadow-[0_0_40px_rgba(34,211,238,0.35)] overflow-hidden">
+            <!-- Modal Header -->
+            <div class="bg-slate-950 px-4 py-3 border-b-2 border-slate-700 flex items-center justify-between">
+                <div class="text-yellow-400 text-[10px] sm:text-xs flex items-center gap-2">
+                    <span>⚙</span>
+                    <span>PENGATURAN KONTROL</span>
+                </div>
+                <button id="closeSettingsX" class="text-rose-400 hover:text-rose-300 text-xs px-2 py-1 bg-slate-800 rounded border border-slate-600 cursor-pointer">✕</button>
+            </div>
+
+            <!-- Tabs: Joystick HP vs Keyboard PC -->
+            <div class="grid grid-cols-2 bg-slate-950/80 border-b-2 border-slate-700 text-[9px] sm:text-[10px]">
+                <button id="tabJoyBtn" class="py-2.5 px-3 text-center bg-cyan-600 text-slate-950 font-bold cursor-pointer">📱 JOYSTICK HP / TOUCH</button>
+                <button id="tabKeyBtn" class="py-2.5 px-3 text-center bg-slate-900 text-slate-300 hover:bg-slate-800 cursor-pointer">⌨️ KEYBOARD PC / LAPTOP</button>
+            </div>
+
+            <!-- Scrollable Content Body -->
+            <div class="p-3 sm:p-4 overflow-y-auto space-y-4 text-[9px] sm:text-[10px]">
+                <!-- PANEL 1: JOYSTICK HP SETTINGS -->
+                <div id="panelJoy" class="space-y-4">
+                    <div class="bg-slate-800/70 border border-slate-700 rounded-xl p-3 space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-cyan-300">TAMPILAN JOYSTICK LAYAR:</span>
+                            <select id="joyVisibilitySelect" class="bg-slate-950 border border-cyan-500 rounded px-2 py-1.5 text-yellow-300 text-[8px] sm:text-[9px] cursor-pointer">
+                                <option value="auto">AUTO (HP & PC)</option>
+                                <option value="show">SELALU TAMPIL</option>
+                                <option value="hide">SEMBUNYIKAN (LAYAR PENUH)</option>
+                            </select>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between">
+                                <span class="text-slate-200">UKURAN TOMBOL JOYSTICK:</span>
+                                <span id="joyScaleVal" class="text-yellow-300">100%</span>
+                            </div>
+                            <input id="joyScaleRange" type="range" min="75" max="135" step="5" value="100" class="retro-range w-full">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between">
+                                <span class="text-slate-200">TRANSPARANSI / OPACITY:</span>
+                                <span id="joyOpacityVal" class="text-yellow-300">96%</span>
+                            </div>
+                            <input id="joyOpacityRange" type="range" min="45" max="100" step="5" value="96" class="retro-range w-full">
+                        </div>
+
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-200">JARAK ANTAR TOMBOL:</span>
+                            <div class="flex gap-1.5">
+                                <button data-gap="3" class="gap-opt-btn bg-slate-900 border border-slate-600 px-2 py-1 rounded text-[8px] cursor-pointer">RAPAT</button>
+                                <button data-gap="6" class="gap-opt-btn bg-cyan-600 text-slate-950 border border-cyan-300 px-2 py-1 rounded text-[8px] font-bold cursor-pointer">NORMAL</button>
+                                <button data-gap="11" class="gap-opt-btn bg-slate-900 border border-slate-600 px-2 py-1 rounded text-[8px] cursor-pointer">LEBAR</button>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center pt-1 border-t border-slate-700">
+                            <span class="text-slate-200">POSISI KIDAL (TUKAR KIRI/KANAN):</span>
+                            <button id="swapHandsBtn" class="bg-slate-900 border border-slate-600 px-3 py-1.5 rounded text-amber-300 text-[8px] cursor-pointer">OFF (NORMAL)</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-indigo-950/60 border border-indigo-700/70 rounded-xl p-2.5 text-[8px] text-indigo-200 leading-relaxed">
+                        💡 <span class="text-yellow-300">TIPS HP ANDROID:</span> Anda bisa menggeser ibu jari langsung antara tombol <span class="text-white">◀</span> dan <span class="text-white">▶</span> tanpa mengangkat jari! Gunakan tombol <span class="text-white">⛶ FULL</span> di layar utama untuk mode layar penuh.
+                    </div>
                 </div>
 
-                <!-- Center: Start / Pause -->
-                <button id="startPauseBtn" class="pad-btn bg-gradient-to-b from-indigo-500 to-indigo-700 hover:from-indigo-400 hover:to-indigo-600 text-yellow-300 px-2.5 sm:px-4 h-11 sm:h-12 rounded-xl text-[8px] sm:text-[10px] border border-indigo-300/40">
-                    START / PAUSE
-                </button>
+                <!-- PANEL 2: KEYBOARD PC / LAPTOP REMAPPING -->
+                <div id="panelKey" class="hidden space-y-3">
+                    <div id="keyListenBanner" class="hidden bg-amber-500 text-slate-950 font-bold text-center py-2 px-3 rounded-lg animate-pulse">
+                        TEKAN TOMBOL KEYBOARD BARU SEKARANG... (ESC BATAL)
+                    </div>
 
-                <!-- Right Thumb: 3 Punch Buttons + Kick Button -->
-                <div class="flex items-center gap-1.5 sm:gap-2">
-                    <button data-ctrl="jab" class="pad-btn bg-gradient-to-b from-sky-500 to-sky-700 text-white w-11 h-12 sm:w-14 sm:h-14 rounded-xl text-[8px] sm:text-[10px] flex flex-col items-center justify-center gap-1">
-                        <span class="font-bold">JAB</span>
-                        <span class="text-[7px] text-sky-200">[J]</span>
-                    </button>
-                    <button data-ctrl="cross" class="pad-btn bg-gradient-to-b from-blue-500 to-blue-700 text-white w-11 h-12 sm:w-14 sm:h-14 rounded-xl text-[8px] sm:text-[10px] flex flex-col items-center justify-center gap-1">
-                        <span class="font-bold">HOOK</span>
-                        <span class="text-[7px] text-blue-200">[K]</span>
-                    </button>
-                    <button data-ctrl="upper" class="pad-btn bg-gradient-to-b from-rose-500 to-rose-700 text-white w-12 h-12 sm:w-15 sm:h-14 px-1.5 rounded-xl text-[8px] sm:text-[10px] flex flex-col items-center justify-center gap-1">
-                        <span class="font-bold">UPPER</span>
-                        <span class="text-[7px] text-rose-200">[L]</span>
-                    </button>
-                    <button data-ctrl="kick" class="pad-btn bg-gradient-to-b from-purple-500 to-purple-700 text-white w-12 h-12 sm:w-15 sm:h-14 px-1.5 rounded-xl text-[8px] sm:text-[10px] flex flex-col items-center justify-center gap-1 border border-purple-300/40">
-                        <span class="font-bold">KICK</span>
-                        <span class="text-[7px] text-purple-200">[I]</span>
-                    </button>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- P1 Keybinds -->
+                        <div class="bg-slate-800/75 border border-cyan-700/70 rounded-xl p-2.5 space-y-1.5">
+                            <div class="text-cyan-300 text-[9px] pb-1 border-b border-slate-700">PLAYER 1 (UTAMA)</div>
+                            <div id="p1KeyList" class="space-y-1.5"></div>
+                        </div>
+
+                        <!-- P2 Keybinds -->
+                        <div class="bg-slate-800/75 border border-rose-700/70 rounded-xl p-2.5 space-y-1.5">
+                            <div class="text-rose-300 text-[9px] pb-1 border-b border-slate-700">PLAYER 2 (2P LOCAL)</div>
+                            <div id="p2KeyList" class="space-y-1.5"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <!-- Compact Control Guide -->
-            <div class="hidden sm:flex justify-between items-center mt-2 pt-2 border-t border-slate-800 text-[8px] text-slate-400">
-                <div><span class="text-cyan-400">P1 KEYBOARD:</span> [A/D] Gerak • [W] Lompat • [S] Block • [J] Jab • [K] Hook • [L] Upper • [I] Kick</div>
-                <div><span class="text-purple-400">COMBO BARU:</span> JAB→HOOK→KICK (Cyclone!) • LOMPAT+KICK (Flying Dragon!)</div>
+            <!-- Modal Footer Actions -->
+            <div class="bg-slate-950 px-4 py-3 border-t-2 border-slate-700 flex flex-wrap items-center justify-between gap-2 text-[8px] sm:text-[9px]">
+                <button id="resetControlsBtn" class="bg-rose-900/90 hover:bg-rose-800 border border-rose-500 text-rose-200 px-3 py-2 rounded-lg cursor-pointer">↺ RESET DEFAULT</button>
+                <button id="saveCloseSettingsBtn" class="bg-emerald-500 hover:bg-emerald-400 border border-emerald-200 text-slate-950 font-bold px-4 py-2 rounded-lg cursor-pointer">✔ SIMPAN & LANJUT</button>
             </div>
         </div>
     </div>
 
-    <script>
+    <!-- ========================================================
+         MULTIPLAYER ONLINE LOBBY MODAL (CREATE / JOIN ROOM)
+         ======================================================== -->
+    <div id="onlineModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-2 sm:p-4">
+        <div class="bg-slate-900 border-4 border-emerald-400 rounded-2xl w-full max-w-lg flex flex-col shadow-[0_0_40px_rgba(52,211,153,0.35)] overflow-hidden">
+            <div class="bg-slate-950 px-4 py-3 border-b-2 border-slate-700 flex items-center justify-between">
+                <div class="text-emerald-400 text-[10px] sm:text-xs flex items-center gap-2">
+                    <span>🌐</span>
+                    <span>MULTIPLAYER ONLINE ARENA</span>
+                </div>
+                <button id="closeOnlineX" class="text-rose-400 hover:text-rose-300 text-xs px-2 py-1 bg-slate-800 rounded border border-slate-600 cursor-pointer">✕</button>
+            </div>
+
+            <div class="p-4 space-y-4 text-[9px] sm:text-[10px]">
+                <div class="bg-slate-950/90 border border-slate-700 rounded-xl p-2.5 flex flex-col gap-1">
+                    <span class="text-slate-400 text-[8px]">ID PETARUNG ANDA:</span>
+                    <span id="myPlayerIdText" class="text-cyan-300 text-[8px] break-all">Menghubungkan server...</span>
+                </div>
+
+                <!-- Create Room Section -->
+                <div class="bg-slate-800/80 border border-emerald-600/70 rounded-xl p-3 space-y-2.5">
+                    <div class="text-yellow-300 font-bold">1. BUAT ROOM BARU (HOST - P1 BIRU)</div>
+                    <p class="text-[8px] text-slate-300 leading-relaxed">Buat room pertandingan dan bagikan kode 4 karakter ke temanmu.</p>
+                    <div class="flex items-center justify-between gap-2">
+                        <button id="createRoomBtn" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-3 py-2 rounded-lg cursor-pointer">➕ BUAT ROOM</button>
+                        <div id="activeRoomBox" class="hidden items-center gap-2 bg-slate-950 border border-yellow-400 px-3 py-1.5 rounded-lg">
+                            <span class="text-slate-400 text-[8px]">KODE:</span>
+                            <span id="createdRoomCode" class="text-yellow-300 text-xs font-bold tracking-widest">----</span>
+                            <button id="copyRoomCodeBtn" class="bg-slate-800 hover:bg-slate-700 text-cyan-300 px-2 py-1 rounded text-[8px] cursor-pointer">SALIN</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Join Room Section -->
+                <div class="bg-slate-800/80 border border-cyan-600/70 rounded-xl p-3 space-y-2.5">
+                    <div class="text-cyan-300 font-bold">2. GABUNG ROOM TEMAN (GUEST - P2 MERAH)</div>
+                    <div class="flex items-center gap-2">
+                        <input id="joinRoomInput" type="text" maxlength="4" placeholder="KODE" class="bg-slate-950 border-2 border-cyan-500 rounded-lg px-3 py-2 text-yellow-300 text-xs uppercase tracking-widest w-28 text-center focus:outline-none">
+                        <button id="joinRoomBtn" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-4 py-2 rounded-lg cursor-pointer flex-1">⚔ GABUNG PERTANDINGAN</button>
+                    </div>
+                </div>
+
+                <!-- Status Banner -->
+                <div id="onlineStatusBox" class="bg-indigo-950/80 border border-indigo-500/70 rounded-xl p-2.5 text-center text-[8px] text-indigo-200">
+                    Status: Belum terhubung ke room online.
+                </div>
+            </div>
+
+            <div class="bg-slate-950 px-4 py-3 border-t-2 border-slate-700 flex items-center justify-between gap-2 text-[8px] sm:text-[9px]">
+                <button id="leaveOnlineBtn" class="hidden bg-rose-800 hover:bg-rose-700 border border-rose-400 text-white px-3 py-2 rounded-lg cursor-pointer">✖ KELUAR ONLINE</button>
+                <button id="closeOnlineBtn" class="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-lg cursor-pointer ml-auto">TUTUP</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
     /**
      * KNOCKOUT!! RETRO BOXING & KICKBOXING 32-BIT EDITION
-     * - Complete, self-contained single-file arcade game
-     * - 960x540 shaded 32-bit arcade graphics, crowd, ring girl, coaches, referee & photographers
-     * - Web Audio API 32-bit synth BGM, crowd roar SFX & Android/mobile haptic vibration
-     * - Jump physics, Ground/Aerial Foot Kicks, Combo finishers & balanced durability
+     * - Pixel-Art Visual Fidelity matching classic 16/32-bit arcade boxing
+     * - Cross-Platform Responsive Scaling (Laptop/PC Windows/Mac & HP Android/iOS Portrait/Landscape)
+     * - Online Real-Time Multiplayer (Host P1 Blue vs Guest P2 Red) + 1P VS CPU + 2P Local
+     * - Customizable On-Screen Touch Joystick & PC/Laptop Keyboard Key-Bindings
      */
     (function () {
+        // ========================================================
+        // MULTIPLAYER CLOUD INITIALIZATION
+        // ========================================================
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let currentUserId = '';
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'knockout-retro-boxing';
+
+        const onlineState = {
+            active: false,
+            role: null, // 'host' (P1) | 'guest' (P2)
+            roomCode: null,
+            unsubRoom: null,
+            unsubGuestInput: null,
+            lastSyncMs: 0,
+            lastInputSyncMs: 0,
+            guestRemote: {
+                left: false,
+                right: false,
+                guard: false,
+                jumpSeq: 0,
+                attackSeq: 0,
+                attackType: null
+            },
+            guestLocalSeq: {
+                jumpSeq: 0,
+                attackSeq: 0,
+                attackType: null
+            },
+            appliedGuestJumpSeq: 0,
+            appliedGuestAttackSeq: 0,
+            opponentConnected: false
+        };
+
+        async function initMultiplayerService() {
+            try {
+                if (typeof __firebase_config === 'undefined') return;
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        currentUser = user;
+                        currentUserId = user.uid;
+                        const idEl = document.getElementById('myPlayerIdText');
+                        if (idEl) idEl.textContent = currentUserId;
+                    }
+                });
+            } catch (err) {
+                const idEl = document.getElementById('myPlayerIdText');
+                if (idEl) idEl.textContent = 'Mode Offline (Server tidak tersedia)';
+            }
+        }
+        initMultiplayerService();
+
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
         const W = 960;
         const H = 540;
+
+        // ========================================================
+        // 0. CONTROL SETTINGS MANAGER (PERSISTENT IN LOCALSTORAGE)
+        // ========================================================
+        const STORAGE_CONTROLS_KEY = 'knockout32_controls_v2';
+
+        const DEFAULT_CONTROLS = {
+            joyVisibility: 'auto', // 'auto' | 'show' | 'hide'
+            joyScale: 100,         // 75 - 135
+            joyOpacity: 96,        // 45 - 100
+            joyGap: 6,             // 3 | 6 | 11
+            swapHands: false,      // false = D-pad left, true = D-pad right
+            p1Keys: {
+                left: 'KeyA',
+                right: 'KeyD',
+                jump: 'KeyW',
+                guard: 'KeyS',
+                jab: 'KeyJ',
+                cross: 'KeyK',
+                upper: 'KeyL',
+                kick: 'KeyI',
+                pause: 'Enter'
+            },
+            p2Keys: {
+                left: 'ArrowLeft',
+                right: 'ArrowRight',
+                jump: 'ArrowUp',
+                guard: 'ArrowDown',
+                jab: 'Numpad1',
+                cross: 'Numpad2',
+                upper: 'Numpad3',
+                kick: 'Numpad0',
+                pause: 'KeyP'
+            }
+        };
+
+        const ACTION_LABELS = [
+            { id: 'left', label: 'GERAK KIRI' },
+            { id: 'right', label: 'GERAK KANAN' },
+            { id: 'jump', label: 'LOMPAT' },
+            { id: 'guard', label: 'BLOCK / TANGKIS' },
+            { id: 'jab', label: 'JAB (CEPAT)' },
+            { id: 'cross', label: 'HOOK (KUAT)' },
+            { id: 'upper', label: 'UPPERCUT' },
+            { id: 'kick', label: 'KICK (TENDANG)' },
+            { id: 'pause', label: 'START / PAUSE' }
+        ];
+
+        function cloneDefaults() {
+            return JSON.parse(JSON.stringify(DEFAULT_CONTROLS));
+        }
+
+        let controlConfig = cloneDefaults();
+        try {
+            const raw = localStorage.getItem(STORAGE_CONTROLS_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                controlConfig = {
+                    ...cloneDefaults(),
+                    ...parsed,
+                    p1Keys: { ...DEFAULT_CONTROLS.p1Keys, ...(parsed.p1Keys || {}) },
+                    p2Keys: { ...DEFAULT_CONTROLS.p2Keys, ...(parsed.p2Keys || {}) }
+                };
+            }
+        } catch (err) {
+            controlConfig = cloneDefaults();
+        }
+
+        function saveControlConfig() {
+            try {
+                localStorage.setItem(STORAGE_CONTROLS_KEY, JSON.stringify(controlConfig));
+            } catch (err) {
+                // Ignore storage quota / private mode errors
+            }
+        }
+
+        function formatKeyCode(code) {
+            if (!code) return '-';
+            if (code.startsWith('Key')) return code.slice(3);
+            if (code.startsWith('Digit')) return code.slice(5);
+            if (code.startsWith('Numpad')) return 'NUM' + code.slice(6);
+            const map = {
+                ArrowLeft: '←',
+                ArrowRight: '→',
+                ArrowUp: '↑',
+                ArrowDown: '↓',
+                Space: 'SPACE',
+                ShiftLeft: 'L-SHIFT',
+                ShiftRight: 'R-SHIFT',
+                ControlLeft: 'L-CTRL',
+                ControlRight: 'R-CTRL',
+                Comma: ',',
+                Period: '.',
+                Slash: '/',
+                Semicolon: ';',
+                Quote: "'"
+            };
+            return map[code] || code.toUpperCase();
+        }
+
+        const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+        const deviceBadge = document.getElementById('deviceBadge');
+        if (deviceBadge) {
+            deviceBadge.textContent = isTouchDevice ? '📱 HP / TOUCH' : '💻 PC / LAPTOP';
+        }
+
+        function applyControlVisuals() {
+            const root = document.documentElement;
+            root.style.setProperty('--joy-scale', (controlConfig.joyScale / 100).toFixed(2));
+            root.style.setProperty('--joy-opacity', (controlConfig.joyOpacity / 100).toFixed(2));
+            root.style.setProperty('--joy-gap', `${controlConfig.joyGap}px`);
+
+            // Visibility logic
+            let shouldHide = false;
+            if (controlConfig.joyVisibility === 'hide') {
+                shouldHide = true;
+            } else if (controlConfig.joyVisibility === 'show') {
+                shouldHide = false;
+            } else {
+                // 'auto': show on touch devices & standard viewports; user can hide anytime
+                shouldHide = false;
+            }
+            document.body.classList.toggle('joy-hidden', shouldHide);
+
+            // Left-handed swap
+            const dockRow = document.getElementById('controllerDockRow');
+            const dpadCluster = document.getElementById('dpadCluster');
+            const startPauseBtn = document.getElementById('startPauseBtn');
+            const actionCluster = document.getElementById('actionCluster');
+            if (dockRow && dpadCluster && startPauseBtn && actionCluster) {
+                if (controlConfig.swapHands) {
+                    dockRow.appendChild(actionCluster);
+                    dockRow.appendChild(startPauseBtn);
+                    dockRow.appendChild(dpadCluster);
+                } else {
+                    dockRow.appendChild(dpadCluster);
+                    dockRow.appendChild(startPauseBtn);
+                    dockRow.appendChild(actionCluster);
+                }
+            }
+
+            // Update button key hints
+            const k = controlConfig.p1Keys;
+            const hintJab = document.getElementById('hint-jab');
+            const hintCross = document.getElementById('hint-cross');
+            const hintUpper = document.getElementById('hint-upper');
+            const hintKick = document.getElementById('hint-kick');
+            if (hintJab) hintJab.textContent = `[${formatKeyCode(k.jab)}]`;
+            if (hintCross) hintCross.textContent = `[${formatKeyCode(k.cross)}]`;
+            if (hintUpper) hintUpper.textContent = `[${formatKeyCode(k.upper)}]`;
+            if (hintKick) hintKick.textContent = `[${formatKeyCode(k.kick)}]`;
+
+            // Update footer guide text
+            const p1GuideText = document.getElementById('p1GuideText');
+            if (p1GuideText) {
+                p1GuideText.innerHTML = `<span class="text-cyan-400">P1 KEYBOARD:</span> [${formatKeyCode(k.left)}/${formatKeyCode(k.right)}] Gerak • [${formatKeyCode(k.jump)}] Lompat • [${formatKeyCode(k.guard)}] Block • [${formatKeyCode(k.jab)}] Jab • [${formatKeyCode(k.cross)}] Hook • [${formatKeyCode(k.upper)}] Upper • [${formatKeyCode(k.kick)}] Kick`;
+            }
+        }
 
         // ========================================================
         // 1. 32-BIT WEB AUDIO SYNTHESIZER (BGM + CROWD + SFX)
@@ -737,7 +1265,7 @@
                 this.animFrame = 0;
                 this.knockdowns = 0;
 
-                // Stamina / Passive Regeneration & Post-Hit Invulnerability (i-frames)
+                // Stamina / Passive Regeneration & Post-Hit Invulnerability
                 this.timeSinceLastHit = 0;
                 this.regenTimer = 0;
                 this.invulnFrames = 0;
@@ -770,7 +1298,6 @@
             startAttack(type) {
                 if (this.state !== 'idle' && this.state !== 'walk' && this.state !== 'guard') return;
 
-                // Airborne kick triggers Flying Dragon Kick
                 let actualType = type;
                 if (!this.onGround && type === 'kick') {
                     actualType = 'jumpkick';
@@ -970,7 +1497,6 @@
                 if (this.powerGloveTimer > 0) this.powerGloveTimer--;
                 if (this.ironShieldTimer > 0) this.ironShieldTimer--;
 
-                // Passive HP recovery when avoiding damage for 3 seconds (180 frames)
                 if (this.state !== 'down' && this.hp < this.maxHp && this.timeSinceLastHit > 180) {
                     this.regenTimer++;
                     if (this.regenTimer >= 65) {
@@ -987,7 +1513,6 @@
                     }
                 }
 
-                // Vertical Jump & Gravity Physics
                 if (!this.onGround) {
                     this.y += this.vy;
                     this.vy += GRAVITY;
@@ -1009,7 +1534,6 @@
                 this.x += this.vx;
                 this.vx *= this.onGround ? 0.76 : 0.92;
 
-                // Minimum separation
                 const dist = Math.abs(this.x - opponent.x);
                 const heightDiff = Math.abs(this.y - opponent.y);
                 const minSep = heightDiff > 65 ? 36 : 78;
@@ -1026,7 +1550,6 @@
 
                 this.x = Math.max(165, Math.min(W - 165, this.x));
 
-                // Pickup landed items when close to floor
                 if (this.state !== 'down' && this.y > GROUND_Y - 45) {
                     for (let i = ringItems.length - 1; i >= 0; i--) {
                         const it = ringItems[i];
@@ -1037,7 +1560,6 @@
                     }
                 }
 
-                // Attack State Machine
                 if (this.state === 'windup') {
                     this.stateTimer--;
                     if (this.stateTimer <= 0) {
@@ -1143,12 +1665,16 @@
         const p2 = new Boxer(false);
 
         // ========================================================
-        // 6. INPUT HANDLERS (KEYBOARD + TOUCH + HARDWARE BUTTONS)
+        // 6. INPUT HANDLERS (CUSTOM KEYBOARD + MULTI-TOUCH SLIDE JOYSTICK)
         // ========================================================
         const keys = {};
+        let listeningKeyTarget = null; // { player: 'p1'|'p2', action: string }
 
         function toggleStartPause() {
             sfx.init();
+            if (onlineState.active && onlineState.role === 'guest') {
+                return; // Host controls round start/restart in online mode
+            }
             if (gameState === STATE.TITLE || gameState === STATE.GAME_OVER) {
                 startNewMatch();
             } else if (gameState === STATE.FIGHT || gameState === STATE.RING_GIRL) {
@@ -1199,30 +1725,62 @@
 
         function handleSingleKey(code) {
             sfx.init();
-            if (code === 'Enter' || code === 'Space') {
+            const k1 = controlConfig.p1Keys;
+            const k2 = controlConfig.p2Keys;
+            if (code === 'Enter' || code === 'Space' || code === k1.pause || code === k2.pause) {
                 toggleStartPause();
                 return;
             }
             if (gameState !== STATE.FIGHT) return;
 
-            // P1 Jump & Attacks
-            if (code === 'KeyW' || (!twoPlayerMode && code === 'ArrowUp')) p1.jump();
-            if (code === 'KeyJ' || code === 'KeyZ') p1.startAttack('jab');
-            if (code === 'KeyK' || code === 'KeyX') p1.startAttack('cross');
-            if (code === 'KeyL' || code === 'KeyC') p1.startAttack('upper');
-            if (code === 'KeyI' || code === 'KeyV') p1.startAttack('kick');
+            // If playing as Online Guest (P2), send jump/attack triggers to Host
+            if (onlineState.active && onlineState.role === 'guest') {
+                if (code === k1.jump || code === 'ArrowUp') sendGuestAction('jump', null);
+                if (code === k1.jab || code === 'KeyZ') sendGuestAction('attack', 'jab');
+                if (code === k1.cross || code === 'KeyX') sendGuestAction('attack', 'cross');
+                if (code === k1.upper || code === 'KeyC') sendGuestAction('attack', 'upper');
+                if (code === k1.kick || code === 'KeyV') sendGuestAction('attack', 'kick');
+                return;
+            }
 
-            // P2 Local Controls
-            if (twoPlayerMode) {
-                if (code === 'ArrowUp') p2.jump();
-                if (code === 'Numpad1' || code === 'KeyN') p2.startAttack('jab');
-                if (code === 'Numpad2' || code === 'KeyM') p2.startAttack('cross');
-                if (code === 'Numpad3' || code === 'Comma') p2.startAttack('upper');
-                if (code === 'Numpad0' || code === 'Period' || code === 'Slash') p2.startAttack('kick');
+            if (code === k1.jump || (!twoPlayerMode && !onlineState.active && code === 'ArrowUp')) p1.jump();
+            if (code === k1.jab || code === 'KeyZ') p1.startAttack('jab');
+            if (code === k1.cross || code === 'KeyX') p1.startAttack('cross');
+            if (code === k1.upper || code === 'KeyC') p1.startAttack('upper');
+            if (code === k1.kick || code === 'KeyV') p1.startAttack('kick');
+
+            if (twoPlayerMode && !onlineState.active) {
+                if (code === k2.jump) p2.jump();
+                if (code === k2.jab || code === 'KeyN') p2.startAttack('jab');
+                if (code === k2.cross || code === 'KeyM') p2.startAttack('cross');
+                if (code === k2.upper || code === 'Comma') p2.startAttack('upper');
+                if (code === k2.kick || code === 'Period' || code === 'Slash') p2.startAttack('kick');
             }
         }
 
         window.addEventListener('keydown', (e) => {
+            // If currently remapping a keyboard button inside Settings Modal
+            if (listeningKeyTarget) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (e.code !== 'Escape') {
+                    const targetMap = listeningKeyTarget.player === 'p1' ? controlConfig.p1Keys : controlConfig.p2Keys;
+                    // Remove duplicate binding within same player if present
+                    Object.keys(targetMap).forEach((actKey) => {
+                        if (targetMap[actKey] === e.code && actKey !== listeningKeyTarget.action) {
+                            targetMap[actKey] = targetMap[listeningKeyTarget.action];
+                        }
+                    });
+                    targetMap[listeningKeyTarget.action] = e.code;
+                    saveControlConfig();
+                    applyControlVisuals();
+                }
+                listeningKeyTarget = null;
+                document.getElementById('keyListenBanner').classList.add('hidden');
+                renderKeyRemapLists();
+                return;
+            }
+
             if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
                 e.preventDefault();
             }
@@ -1236,44 +1794,83 @@
             keys[e.code] = false;
         });
 
+        // Multi-touch & Slide-Finger Joystick Handling for Android/iOS
         const touchCtrl = { left: false, right: false, guard: false };
-        document.querySelectorAll('[data-ctrl]').forEach((btn) => {
-            const act = btn.getAttribute('data-ctrl');
+        const activePointers = new Map(); // pointerId -> action
 
-            const onDown = (e) => {
-                e.preventDefault();
-                sfx.init();
-                btn.classList.add('active');
+        function syncTouchStatesFromPointers() {
+            touchCtrl.left = false;
+            touchCtrl.right = false;
+            touchCtrl.guard = false;
 
-                if (gameState === STATE.TITLE || gameState === STATE.GAME_OVER) {
-                    toggleStartPause();
-                    return;
-                }
-                if (gameState !== STATE.FIGHT) return;
+            document.querySelectorAll('[data-ctrl]').forEach((b) => b.classList.remove('active'));
 
+            activePointers.forEach((act) => {
                 if (act === 'left') touchCtrl.left = true;
                 if (act === 'right') touchCtrl.right = true;
                 if (act === 'guard') touchCtrl.guard = true;
-                if (act === 'jump') p1.jump();
-                if (act === 'jab') p1.startAttack('jab');
-                if (act === 'cross') p1.startAttack('cross');
-                if (act === 'upper') p1.startAttack('upper');
-                if (act === 'kick') p1.startAttack('kick');
-            };
+                const el = document.querySelector(`[data-ctrl="${act}"]`);
+                if (el) el.classList.add('active');
+            });
+        }
 
-            const onUp = (e) => {
+        function triggerControlAction(act) {
+            sfx.init();
+            if (gameState === STATE.TITLE || gameState === STATE.GAME_OVER) {
+                toggleStartPause();
+                return;
+            }
+            if (gameState !== STATE.FIGHT) return;
+
+            if (onlineState.active && onlineState.role === 'guest') {
+                if (act === 'jump') sendGuestAction('jump', null);
+                if (['jab', 'cross', 'upper', 'kick'].includes(act)) sendGuestAction('attack', act);
+                return;
+            }
+
+            if (act === 'jump') p1.jump();
+            if (act === 'jab') p1.startAttack('jab');
+            if (act === 'cross') p1.startAttack('cross');
+            if (act === 'upper') p1.startAttack('upper');
+            if (act === 'kick') p1.startAttack('kick');
+        }
+
+        document.querySelectorAll('[data-ctrl]').forEach((btn) => {
+            const act = btn.getAttribute('data-ctrl');
+
+            btn.addEventListener('pointerdown', (e) => {
                 e.preventDefault();
-                btn.classList.remove('active');
-                if (act === 'left') touchCtrl.left = false;
-                if (act === 'right') touchCtrl.right = false;
-                if (act === 'guard') touchCtrl.guard = false;
-            };
-
-            btn.addEventListener('pointerdown', onDown);
-            btn.addEventListener('pointerup', onUp);
-            btn.addEventListener('pointerleave', onUp);
-            btn.addEventListener('pointercancel', onUp);
+                activePointers.set(e.pointerId, act);
+                syncTouchStatesFromPointers();
+                triggerControlAction(act);
+            });
         });
+
+        // Allow sliding thumb smoothly across buttons (especially Left <-> Right D-Pad on Android)
+        window.addEventListener('pointermove', (e) => {
+            if (!activePointers.has(e.pointerId)) return;
+            const prevAct = activePointers.get(e.pointerId);
+            const el = document.elementFromPoint(e.clientX, e.clientY);
+            const btn = el ? el.closest('[data-ctrl]') : null;
+            const newAct = btn ? btn.getAttribute('data-ctrl') : null;
+
+            if (newAct && newAct !== prevAct) {
+                activePointers.set(e.pointerId, newAct);
+                syncTouchStatesFromPointers();
+                if (['jump', 'jab', 'cross', 'upper', 'kick'].includes(newAct)) {
+                    triggerControlAction(newAct);
+                }
+            }
+        });
+
+        const clearPointer = (e) => {
+            if (activePointers.has(e.pointerId)) {
+                activePointers.delete(e.pointerId);
+                syncTouchStatesFromPointers();
+            }
+        };
+        window.addEventListener('pointerup', clearPointer);
+        window.addEventListener('pointercancel', clearPointer);
 
         document.getElementById('startPauseBtn').addEventListener('click', () => {
             toggleStartPause();
@@ -1283,36 +1880,1071 @@
         bgmBtn.addEventListener('click', () => {
             sfx.init();
             sfx.bgmEnabled = !sfx.bgmEnabled;
-            bgmBtn.textContent = sfx.bgmEnabled ? '🎵 BGM: ON' : '🎵 BGM: OFF';
-            if (sfx.bgmEnabled) {
-                sfx.startBgm();
-            } else {
-                sfx.stopBgm();
-            }
+            bgmBtn.textContent = sfx.bgmEnabled ? '🎵 BGM' : '🔇 BGM';
+            if (sfx.bgmEnabled) sfx.startBgm();
+            else sfx.stopBgm();
         });
 
         const sfxBtn = document.getElementById('sfxBtn');
         sfxBtn.addEventListener('click', () => {
             sfx.init();
             sfx.sfxEnabled = !sfx.sfxEnabled;
-            sfxBtn.textContent = sfx.sfxEnabled ? '🔊 SFX: ON' : '🔊 SFX: OFF';
+            sfxBtn.textContent = sfx.sfxEnabled ? '🔊 SFX' : '🔈 SFX';
         });
 
         const vibeBtn = document.getElementById('vibeBtn');
         vibeBtn.addEventListener('click', () => {
             vibrationEnabled = !vibrationEnabled;
-            vibeBtn.textContent = vibrationEnabled ? '📳 GETAR: ON' : '📳 GETAR: OFF';
+            vibeBtn.textContent = vibrationEnabled ? '📳 GETAR' : '📴 GETAR';
             if (vibrationEnabled) triggerVibrate(40);
         });
 
         const modeBtn = document.getElementById('modeBtn');
         modeBtn.addEventListener('click', () => {
+            if (onlineState.active) {
+                leaveOnlineMatch();
+            }
             twoPlayerMode = !twoPlayerMode;
             modeBtn.textContent = twoPlayerMode ? '2P LOCAL' : '1P VS CPU';
             if (gameState !== STATE.TITLE) {
                 startNewMatch();
             }
         });
+
+        // Fullscreen Toggle (Great for Android Landscape & Laptop)
+        const fullBtn = document.getElementById('fullBtn');
+        fullBtn.addEventListener('click', () => {
+            try {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(() => {});
+                } else {
+                    document.exitFullscreen().catch(() => {});
+                }
+            } catch (err) {
+                // Ignore fullscreen restriction
+            }
+        });
+
+        // ========================================================
+        // 8. PIXEL-ART RENDERING ENGINE (MATCHING REFERENCE IMAGE)
+        // ========================================================
+        function pxRect(x, y, w, h, color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+        }
+
+        function drawArena32Bit() {
+            // Deep navy-indigo stadium upper background
+            const gradSky = ctx.createLinearGradient(0, 0, 0, 320);
+            gradSky.addColorStop(0, '#070b1a');
+            gradSky.addColorStop(0.55, '#121b38');
+            gradSky.addColorStop(1, '#1c244b');
+            pxRect(0, 0, W, 330, '#090e21');
+            ctx.fillStyle = gradSky;
+            ctx.fillRect(0, 0, W, 330);
+
+            // Top Corner Stadium Light Rigs (3 glowing bulbs left & right as in reference)
+            const drawLightRig = (startX, dir) => {
+                ctx.save();
+                ctx.translate(startX, 34);
+                ctx.rotate(dir * -0.18);
+                pxRect(-12, -14, 152, 34, '#090d16');
+                pxRect(-10, -12, 148, 30, '#1e293b');
+                for (let b = 0; b < 3; b++) {
+                    const bx = 14 + b * 48;
+                    // Outer warm glow
+                    ctx.fillStyle = 'rgba(254, 240, 138, 0.28)';
+                    ctx.beginPath();
+                    ctx.arc(bx, 3, 22, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Pixel bulb
+                    pxRect(bx - 11, -7, 22, 20, '#fde047');
+                    pxRect(bx - 8, -4, 16, 14, '#fef9c3');
+                    pxRect(bx - 4, -2, 8, 8, '#ffffff');
+                }
+                ctx.restore();
+            };
+            drawLightRig(36, 1);
+            drawLightRig(W - 176, -1);
+
+            // Soft spotlight cones into ring
+            [115, W - 115].forEach((sx) => {
+                const cone = ctx.createLinearGradient(sx, 55, W / 2, 350);
+                cone.addColorStop(0, 'rgba(254, 249, 195, 0.14)');
+                cone.addColorStop(1, 'rgba(254, 249, 195, 0)');
+                ctx.fillStyle = cone;
+                ctx.beginPath();
+                ctx.moveTo(sx - 55, 45);
+                ctx.lineTo(sx + 55, 45);
+                ctx.lineTo(W / 2 + 210, 350);
+                ctx.lineTo(W / 2 - 210, 350);
+                ctx.closePath();
+                ctx.fill();
+            });
+
+            // Arena Hanging Ceiling Lights Arc (orange/yellow bulbs across upper tiers)
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(40, 155);
+            ctx.quadraticCurveTo(W / 2, 192, W - 40, 155);
+            ctx.stroke();
+            for (let lx = 68; lx <= W - 68; lx += 58) {
+                const norm = (lx - W / 2) / (W / 2);
+                const ly = 175 - norm * norm * 20;
+                pxRect(lx - 6, ly - 6, 12, 12, 'rgba(251, 146, 60, 0.35)');
+                pxRect(lx - 4, ly - 4, 8, 8, '#fb923c');
+                pxRect(lx - 2, ly - 2, 4, 4, '#fef08a');
+            }
+
+            // Tiered Pixel-Art Stadium Spectators
+            const bounceAmp = 1.5 + crowdExcitement * 5.5;
+            crowdMembers.forEach((c) => {
+                const bounce = Math.round(Math.abs(Math.sin(Date.now() * 0.008 + c.phase)) * bounceAmp);
+                const cy = Math.round(c.y + 18 - bounce);
+
+                // Dark pixel outline + torso
+                pxRect(c.x - 10, cy + 7, 20, 17, '#090d16');
+                pxRect(c.x - 8, cy + 9, 16, 14, c.shirtColor);
+                // Pixel head
+                pxRect(c.x - 6, cy - 2, 12, 10, '#090d16');
+                pxRect(c.x - 4, cy, 8, 7, c.skinColor);
+                // Hair cap
+                pxRect(c.x - 4, cy - 2, 8, 3, '#1e1b4b');
+
+                if (crowdExcitement > 0.58 && c.phase % 3 === 0) {
+                    pxRect(c.x - 11, cy - 4, 4, 13, c.skinColor);
+                    pxRect(c.x + 7, cy - 4, 4, 13, c.skinColor);
+                }
+
+                if (c.hasBanner) {
+                    pxRect(c.x - 24, cy - 22, 48, 14, '#090d16');
+                    pxRect(c.x - 22, cy - 20, 44, 10, '#fef08a');
+                    ctx.fillStyle = '#090d16';
+                    ctx.font = '7px "Press Start 2P", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(c.bannerLabel, c.x, cy - 12);
+                }
+            });
+
+            // Dark Ring Apron Gap Behind Canvas (matching reference)
+            pxRect(0, 326, W, 28, '#0b1021');
+            pxRect(0, 348, W, 6, '#1e293b');
+
+            // Perspective Checkered Wooden/Tan Ring Canvas Floor
+            const tileRows = 7;
+            const tileCols = 18;
+            const floorTop = 352;
+            const floorBottom = H;
+            for (let r = 0; r < tileRows; r++) {
+                const t0 = r / tileRows;
+                const t1 = (r + 1) / tileRows;
+                const y0 = Math.round(floorTop + Math.pow(t0, 1.15) * (floorBottom - floorTop));
+                const y1 = Math.round(floorTop + Math.pow(t1, 1.15) * (floorBottom - floorTop));
+
+                // Perspective horizontal spread widens near bottom of screen
+                const spread0 = 0.84 + t0 * 0.24;
+                const spread1 = 0.84 + t1 * 0.24;
+
+                for (let c = -1; c <= tileCols; c++) {
+                    const u0 = (c / tileCols) - 0.5;
+                    const u1 = ((c + 1) / tileCols) - 0.5;
+                    const x0Top = W / 2 + u0 * W * spread0;
+                    const x1Top = W / 2 + u1 * W * spread0;
+                    const x0Bot = W / 2 + u0 * W * spread1;
+                    const x1Bot = W / 2 + u1 * W * spread1;
+
+                    const isLight = (r + c + 10) % 2 === 0;
+                    ctx.fillStyle = isLight ? '#cfa26a' : '#8f6032';
+                    ctx.beginPath();
+                    ctx.moveTo(x0Top, y0);
+                    ctx.lineTo(x1Top, y0);
+                    ctx.lineTo(x1Bot, y1);
+                    ctx.lineTo(x0Bot, y1);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+
+            // Wooden Corner Posts (Left & Right)
+            pxRect(96, 224, 22, 166, '#090d16');
+            pxRect(99, 227, 16, 160, '#925c2c');
+            pxRect(102, 227, 5, 160, '#b97a42');
+
+            pxRect(W - 118, 224, 22, 166, '#090d16');
+            pxRect(W - 115, 227, 16, 160, '#925c2c');
+            pxRect(W - 107, 227, 5, 160, '#b97a42');
+
+            // 4 Side Ring Ropes (Outer Screen Edge -> Turnbuckle Pads, matching reference)
+            const sideRopeYOuter = [232, 268, 304, 340];
+            const sideRopeYInner = [248, 280, 312, 344];
+            for (let i = 0; i < 4; i++) {
+                // Left side angled ropes
+                ctx.strokeStyle = '#090d16';
+                ctx.lineWidth = 10;
+                ctx.beginPath();
+                ctx.moveTo(0, sideRopeYOuter[i]);
+                ctx.lineTo(132, sideRopeYInner[i]);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#f8fafc';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.moveTo(0, sideRopeYOuter[i]);
+                ctx.lineTo(132, sideRopeYInner[i]);
+                ctx.stroke();
+
+                // Right side angled ropes
+                ctx.strokeStyle = '#090d16';
+                ctx.lineWidth = 10;
+                ctx.beginPath();
+                ctx.moveTo(W, sideRopeYOuter[i]);
+                ctx.lineTo(W - 132, sideRopeYInner[i]);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#f8fafc';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.moveTo(W, sideRopeYOuter[i]);
+                ctx.lineTo(W - 132, sideRopeYInner[i]);
+                ctx.stroke();
+            }
+
+            // Rear Horizontal Ring Ropes (4 crisp pixel ropes across back)
+            sideRopeYInner.forEach((ry) => {
+                pxRect(142, ry - 4, W - 284, 9, '#090d16');
+                pxRect(142, ry - 2, W - 284, 5, '#f8fafc');
+                pxRect(142, ry + 1, W - 284, 2, '#cbd5e1');
+            });
+
+            // Vertical Blue (Left) & Red (Right) Turnbuckle Corner Pads
+            // Left Blue Pad
+            pxRect(124, 240, 32, 128, '#090d16');
+            pxRect(127, 243, 26, 122, '#2563eb');
+            pxRect(130, 246, 7, 116, '#60a5fa');
+            pxRect(146, 246, 5, 116, '#1d4ed8');
+
+            // Right Red Pad
+            pxRect(W - 156, 240, 32, 128, '#090d16');
+            pxRect(W - 153, 243, 26, 122, '#dc2626');
+            pxRect(W - 150, 246, 7, 116, '#f87171');
+            pxRect(W - 134, 246, 5, 116, '#991b1b');
+        }
+
+        function drawCoachesAndPhotographers() {
+            const drawCoach = (c, isLeft) => {
+                ctx.save();
+                ctx.translate(c.x, c.y);
+                if (!isLeft) ctx.scale(-1, 1);
+
+                pxRect(-14, 10, 28, 24, '#090d16');
+                pxRect(-12, 12, 24, 20, isLeft ? '#1e40af' : '#991b1b');
+                pxRect(-8, -6, 16, 16, '#090d16');
+                pxRect(-6, -4, 12, 12, '#e5a978');
+                pxRect(-8, -8, 16, 5, '#f8fafc');
+
+                const waveAngle = Math.sin(c.towelWave) * 0.45;
+                ctx.save();
+                ctx.translate(12, 14);
+                ctx.rotate(waveAngle);
+                pxRect(-1, -5, 24, 12, '#090d16');
+                pxRect(0, -4, 22, 10, isLeft ? '#60a5fa' : '#f87171');
+                ctx.restore();
+
+                ctx.restore();
+            };
+
+            drawCoach(coaches.left, true);
+            drawCoach(coaches.right, false);
+
+            photographers.forEach((p) => {
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                pxRect(-14, 6, 28, 22, '#090d16');
+                pxRect(-12, 8, 24, 18, '#1e293b');
+                pxRect(-7, -8, 14, 14, '#090d16');
+                pxRect(-5, -6, 10, 10, '#e0ac69');
+                pxRect(3, -6, 13, 10, '#090d16');
+                pxRect(13, -4, 4, 6, '#38bdf8');
+
+                if (p.flash > 0) {
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+                    ctx.beginPath();
+                    ctx.arc(16, -2, 26 + (8 - p.flash) * 5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            });
+        }
+
+        function drawRingItems() {
+            ringItems.forEach((it) => {
+                const bobY = it.landed ? Math.round(Math.sin(it.bobPhase) * 4) : 0;
+                const iy = Math.round(it.y + bobY);
+
+                ctx.fillStyle = 'rgba(0,0,0,0.42)';
+                ctx.beginPath();
+                ctx.ellipse(it.x, GROUND_Y + 12, 18, 5, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.save();
+                ctx.translate(Math.round(it.x), iy);
+                pxRect(-16, -20, 32, 28, '#090d16');
+                pxRect(-13, -17, 26, 22, it.color);
+                pxRect(-11, -15, 22, 5, it.accent);
+
+                ctx.fillStyle = '#090d16';
+                ctx.font = 'bold 9px "Press Start 2P", monospace';
+                ctx.textAlign = 'center';
+                const icon = it.id === 'drink' ? '+' : (it.id === 'glove' ? '★' : '◈');
+                ctx.fillText(icon, 0, -1);
+                ctx.restore();
+            });
+        }
+
+        function drawReferee32Bit() {
+            const rx = W / 2;
+            const ry = 334;
+            const countPose = gameState === STATE.KNOCKDOWN;
+            const bob = Math.round(countPose ? Math.sin(Date.now() * 0.015) * 4 : Math.sin(Date.now() * 0.005) * 2);
+
+            ctx.save();
+            ctx.translate(rx, ry + bob);
+
+            pxRect(-15, 26, 12, 34, '#090d16');
+            pxRect(3, 26, 12, 34, '#090d16');
+
+            pxRect(-16, -6, 32, 34, '#090d16');
+            pxRect(-14, -4, 28, 30, '#f8fafc');
+            pxRect(-14, 2, 28, 4, '#090d16');
+            pxRect(-14, 11, 28, 4, '#090d16');
+            pxRect(-14, 20, 28, 4, '#090d16');
+
+            pxRect(-11, -24, 22, 18, '#090d16');
+            pxRect(-9, -22, 18, 14, '#e5a978');
+            pxRect(-10, -25, 20, 5, '#334155');
+
+            if (countPose) {
+                pxRect(-26, 2, 10, 22, '#f8fafc');
+                pxRect(16, 2, 10, 22, '#f8fafc');
+            } else {
+                pxRect(-22, 2, 8, 16, '#f8fafc');
+                pxRect(14, 2, 8, 16, '#f8fafc');
+            }
+
+            ctx.restore();
+        }
+
+        function drawRingGirl32Bit() {
+            if (!ringGirl.active) return;
+            const gx = Math.round(ringGirl.x);
+            const gy = Math.round(392 + Math.abs(Math.sin(Date.now() * 0.012)) * -4);
+
+            ctx.save();
+            ctx.translate(gx, gy);
+
+            ctx.fillStyle = 'rgba(0,0,0,0.4)';
+            ctx.beginPath();
+            ctx.ellipse(0, 42, 22, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            pxRect(-8, 10, 16, 30, '#090d16');
+            pxRect(-6, 12, 12, 26, '#f1c27d');
+            pxRect(-12, -16, 24, 28, '#090d16');
+            pxRect(-10, -14, 20, 24, '#ec4899');
+            pxRect(-12, 9, 24, 7, '#f472b6');
+
+            pxRect(-10, -34, 20, 18, '#090d16');
+            pxRect(-8, -32, 16, 14, '#f1c27d');
+            pxRect(-10, -34, 20, 7, '#78350f');
+
+            pxRect(10, -36, 48, 32, '#090d16');
+            pxRect(12, -34, 44, 28, '#fef08a');
+
+            ctx.fillStyle = '#be185d';
+            ctx.font = 'bold 10px "Press Start 2P", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(`R${round}`, 34, -15);
+
+            ctx.restore();
+        }
+
+        // Pixel-Art High-Top Boxing Boots & Muscular Legs matching reference
+        function drawPixelLegAndBoot(hipX, hipY, footX, footY, palette, isFront) {
+            const kneeX = Math.round((hipX + footX) * 0.5 + (isFront ? 10 : -8));
+            const kneeY = Math.round((hipY + footY) * 0.5 - 6);
+
+            // Thigh
+            ctx.strokeStyle = '#090d16';
+            ctx.lineWidth = 24;
+            ctx.lineCap = 'square';
+            ctx.beginPath();
+            ctx.moveTo(hipX, hipY);
+            ctx.lineTo(kneeX, kneeY);
+            ctx.stroke();
+
+            ctx.strokeStyle = isFront ? palette.skinMain : palette.skinDark;
+            ctx.lineWidth = 18;
+            ctx.beginPath();
+            ctx.moveTo(hipX, hipY);
+            ctx.lineTo(kneeX, kneeY);
+            ctx.stroke();
+
+            if (isFront) {
+                ctx.strokeStyle = palette.skinLight;
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                ctx.moveTo(hipX + 3, hipY + 2);
+                ctx.lineTo(kneeX + 3, kneeY - 2);
+                ctx.stroke();
+            }
+
+            // Shin / Calf
+            ctx.strokeStyle = '#090d16';
+            ctx.lineWidth = 20;
+            ctx.beginPath();
+            ctx.moveTo(kneeX, kneeY);
+            ctx.lineTo(footX, footY - 24);
+            ctx.stroke();
+
+            ctx.strokeStyle = isFront ? palette.skinMain : palette.skinDark;
+            ctx.lineWidth = 14;
+            ctx.beginPath();
+            ctx.moveTo(kneeX, kneeY);
+            ctx.lineTo(footX, footY - 24);
+            ctx.stroke();
+
+            // High-Top Laced Boxing Boot (pixel-stepped)
+            const bx = Math.round(footX - 11);
+            const by = Math.round(footY - 34);
+            pxRect(bx - 2, by - 2, 26, 36, '#090d16');
+            pxRect(bx + 12, by + 16, 22, 18, '#090d16');
+
+            pxRect(bx, by, 22, 32, palette.gearMain);
+            pxRect(bx + 12, by + 18, 20, 14, palette.gearMain);
+
+            // Boot highlight & white laces
+            pxRect(bx + 2, by + 2, 6, 26, palette.gearLight);
+            pxRect(bx + 14, by + 20, 14, 4, palette.gearLight);
+            pxRect(bx + 14, by + 4, 6, 3, '#f8fafc');
+            pxRect(bx + 14, by + 10, 6, 3, '#f8fafc');
+            pxRect(bx + 14, by + 16, 6, 3, '#f8fafc');
+
+            // Dark sole
+            pxRect(bx - 2, by + 30, 36, 5, '#090d16');
+            pxRect(bx, by + 31, 32, 2, '#334155');
+        }
+
+        function drawExtendedKickLeg32(isAerial, palette) {
+            ctx.save();
+            ctx.translate(12, -82);
+            ctx.rotate(isAerial ? 0.22 : -0.18);
+
+            pxRect(-2, -13, 60, 26, '#090d16');
+            pxRect(0, -10, 56, 20, palette.skinMain);
+            pxRect(2, -8, 50, 6, palette.skinLight);
+
+            pxRect(50, -15, 42, 32, '#090d16');
+            pxRect(52, -12, 38, 26, palette.gearMain);
+            pxRect(54, -10, 32, 8, palette.gearLight);
+
+            pxRect(60, -12, 4, 9, '#f8fafc');
+            pxRect(68, -12, 4, 9, '#f8fafc');
+            pxRect(88, -15, 6, 32, '#090d16');
+
+            ctx.strokeStyle = isAerial ? '#e879f9' : '#38bdf8';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(50, 0, 50, -0.55, 0.55);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawPixelGlove(x, y, mainCol, lightCol, scale = 1) {
+            ctx.save();
+            ctx.translate(Math.round(x), Math.round(y));
+            ctx.scale(scale, scale);
+
+            // White wrist cuff with dark outline (matches reference)
+            pxRect(-15, 7, 30, 11, '#090d16');
+            pxRect(-12, 9, 24, 7, '#f8fafc');
+            pxRect(-6, 11, 12, 3, '#94a3b8');
+
+            // Pixel-stepped boxing glove fist
+            pxRect(-17, -15, 34, 24, '#090d16');
+            pxRect(-14, -18, 28, 28, '#090d16');
+
+            pxRect(-14, -13, 28, 20, mainCol);
+            pxRect(-11, -16, 22, 24, mainCol);
+
+            // Specular highlight & thumb crease
+            pxRect(-10, -12, 11, 8, lightCol);
+            pxRect(-8, -14, 7, 3, '#ffffff');
+            pxRect(2, -2, 10, 4, '#090d16');
+
+            ctx.restore();
+        }
+
+        function drawBoxer32Bit(boxer, palette) {
+            ctx.save();
+            ctx.translate(Math.round(boxer.x), Math.round(boxer.y));
+
+            const gloveMain = boxer.powerGloveTimer > 0 ? '#eab308' : palette.gearMain;
+            const gloveLight = boxer.powerGloveTimer > 0 ? '#fef08a' : palette.gearLight;
+
+            // Ground Shadow
+            const jumpHeight = Math.max(0, GROUND_Y - boxer.y);
+            const shadowScale = Math.max(0.45, 1 - jumpHeight / 260);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+            ctx.beginPath();
+            ctx.ellipse(0, jumpHeight + 5, (boxer.state === 'down' ? 68 : 54) * shadowScale, 11 * shadowScale, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            if ((boxer.powerGloveTimer > 0 || boxer.ironShieldTimer > 0) && boxer.state !== 'down') {
+                const auraCol = boxer.powerGloveTimer > 0 ? 'rgba(250, 204, 21, 0.25)' : 'rgba(56, 189, 248, 0.25)';
+                ctx.fillStyle = auraCol;
+                ctx.beginPath();
+                ctx.ellipse(0, -100, 56, 100, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            if (boxer.state === 'down') {
+                ctx.rotate(-Math.PI / 2);
+                ctx.translate(18, 0);
+            }
+
+            const isKicking =
+                (boxer.state === 'punch' || boxer.state === 'windup') &&
+                boxer.currentAttack &&
+                boxer.currentAttack.isKick;
+
+            const bob = Math.round(
+                boxer.state === 'down' || !boxer.onGround
+                    ? 0
+                    : Math.sin(boxer.animFrame * (boxer.state === 'walk' ? 0.34 : 0.16)) * 3
+            );
+            const stride = Math.round(
+                boxer.state === 'walk' && boxer.onGround ? Math.sin(boxer.animFrame * 0.34) * 11 : 0
+            );
+
+            if (boxer.state === 'hurt' && boxer.animFrame % 4 < 2) {
+                ctx.filter = 'brightness(1.75)';
+            }
+
+            ctx.save();
+            ctx.scale(boxer.facing, 1);
+
+            // Wide athletic boxing stance legs (matching reference image)
+            drawPixelLegAndBoot(-16, -74 + bob, -34 - stride, 0, palette, false);
+
+            if (isKicking && boxer.state === 'punch') {
+                drawExtendedKickLeg32(boxer.currentAttack.type === 'jumpkick', palette);
+            } else if (!boxer.onGround) {
+                drawPixelLegAndBoot(16, -84, 30, -16, palette, true);
+            } else {
+                drawPixelLegAndBoot(16, -74 + bob, 32 + stride, 0, palette, true);
+            }
+
+            // Pixel-Art Boxing Trunks with white side trim & emblem
+            pxRect(-34, -106 + bob, 68, 38, '#090d16');
+            pxRect(-31, -103 + bob, 62, 32, palette.gearMain);
+            pxRect(-29, -101 + bob, 12, 28, palette.gearLight);
+            // White vertical & hem stripes on shorts (matching reference)
+            pxRect(-26, -101 + bob, 4, 28, '#f8fafc');
+            pxRect(-31, -75 + bob, 62, 4, '#f8fafc');
+
+            // Belt & Metal Buckle
+            pxRect(-33, -110 + bob, 66, 11, '#090d16');
+            pxRect(-31, -108 + bob, 62, 7, palette.gearDark);
+            pxRect(-9, -109 + bob, 18, 9, '#090d16');
+            pxRect(-7, -107 + bob, 14, 5, '#cbd5e1');
+            pxRect(-4, -106 + bob, 8, 3, '#f8fafc');
+
+            // Emblem on Shorts: Yellow 5-Point Star (P1) or White Pixel Skull (P2)
+            if (palette.emblem === 'star') {
+                const sx = -10;
+                const sy = -86 + bob;
+                pxRect(sx - 9, sy - 9, 18, 18, '#090d16');
+                pxRect(sx - 2, sy - 8, 4, 16, '#facc15');
+                pxRect(sx - 8, sy - 3, 16, 5, '#facc15');
+                pxRect(sx - 6, sy + 2, 12, 5, '#facc15');
+                pxRect(sx - 2, sy - 5, 4, 4, '#fef9c3');
+            } else {
+                const kx = 10;
+                const ky = -87 + bob;
+                pxRect(kx - 9, ky - 9, 18, 19, '#090d16');
+                pxRect(kx - 7, ky - 7, 14, 11, '#f8fafc');
+                pxRect(kx - 5, ky + 4, 10, 4, '#f8fafc');
+                // Skull eyes & teeth
+                pxRect(kx - 5, ky - 3, 4, 4, '#090d16');
+                pxRect(kx + 1, ky - 3, 4, 4, '#090d16');
+                pxRect(kx - 3, ky + 4, 2, 4, '#090d16');
+                pxRect(kx + 1, ky + 4, 2, 4, '#090d16');
+            }
+
+            // Muscular Pixel-Shaded Torso (Pectorals & Abs)
+            pxRect(-36, -154 + bob, 72, 46, '#090d16');
+            pxRect(-33, -151 + bob, 66, 41, palette.skinMain);
+            // Chest & shoulder highlights
+            pxRect(-30, -149 + bob, 26, 15, palette.skinLight);
+            pxRect(2, -149 + bob, 26, 15, palette.skinLight);
+            // Pectoral & abs pixel definition lines
+            pxRect(-26, -133 + bob, 52, 3, palette.skinDark);
+            pxRect(-4, -148 + bob, 3, 36, palette.skinDark);
+            pxRect(-18, -124 + bob, 32, 3, palette.skinDark);
+            pxRect(-18, -116 + bob, 32, 3, palette.skinDark);
+            pxRect(-31, -114 + bob, 62, 4, palette.skinDark);
+
+            // Head & Detailed Pixel Headgear (matching reference)
+            const headTilt = boxer.state === 'hurt' ? -0.22 : 0;
+            ctx.save();
+            ctx.translate(3, -172 + bob);
+            ctx.rotate(headTilt);
+
+            // Outer headgear silhouette
+            pxRect(-22, -23, 44, 44, '#090d16');
+            pxRect(-19, -20, 38, 38, palette.gearMain);
+            pxRect(-16, -18, 22, 6, palette.gearLight);
+
+            // Face opening
+            pxRect(-2, -11, 20, 25, palette.skinMain);
+            pxRect(4, -9, 12, 10, palette.skinLight);
+
+            // Determined eye, brow & mouth
+            pxRect(6, -6, 10, 3, '#090d16');
+            pxRect(9, -3, 5, 4, '#090d16');
+            pxRect(10, -2, 2, 2, '#ffffff');
+            pxRect(6, 8, 9, 3, '#090d16');
+
+            // Cheek & chin guard padding
+            pxRect(-19, -6, 17, 24, palette.gearMain);
+            pxRect(0, 12, 18, 7, palette.gearMain);
+            // Ear guard ring
+            pxRect(-14, -4, 10, 12, '#090d16');
+            pxRect(-12, -2, 6, 8, palette.gearLight);
+
+            // Forehead white patch badge (as in reference image)
+            pxRect(5, -18, 12, 8, '#090d16');
+            pxRect(6, -17, 10, 6, '#f8fafc');
+            pxRect(9, -15, 4, 2, palette.gearMain);
+
+            ctx.restore();
+
+            // Arms & Pixel Boxing Gloves
+            let backGloveX = 44;
+            let backGloveY = -148 + bob;
+            let frontGloveX = 16;
+            let frontGloveY = -132 + bob;
+
+            if (boxer.state === 'guard') {
+                backGloveX = 24;
+                backGloveY = -156 + bob;
+                frontGloveX = 30;
+                frontGloveY = -144 + bob;
+            } else if (boxer.state === 'windup' && boxer.currentAttack && !boxer.currentAttack.isKick) {
+                frontGloveX = -6;
+                frontGloveY = -128 + bob;
+            } else if (boxer.state === 'punch' && boxer.currentAttack && !boxer.currentAttack.isKick) {
+                const t = boxer.currentAttack.type;
+                if (t === 'jab') {
+                    frontGloveX = 92;
+                    frontGloveY = -148 + bob;
+                } else if (t === 'cross') {
+                    frontGloveX = 100;
+                    frontGloveY = -136 + bob;
+                } else if (t === 'upper') {
+                    frontGloveX = 78;
+                    frontGloveY = -182 + bob;
+                }
+            }
+
+            // Back Arm (Lead extended guard arm like reference)
+            ctx.strokeStyle = '#090d16';
+            ctx.lineWidth = 18;
+            ctx.beginPath();
+            ctx.moveTo(14, -142 + bob);
+            ctx.lineTo(backGloveX, backGloveY);
+            ctx.stroke();
+            ctx.strokeStyle = palette.skinDark;
+            ctx.lineWidth = 12;
+            ctx.beginPath();
+            ctx.moveTo(14, -142 + bob);
+            ctx.lineTo(backGloveX, backGloveY);
+            ctx.stroke();
+
+            drawPixelGlove(backGloveX, backGloveY, gloveMain, gloveLight, 0.96);
+
+            // Front Arm (Rear power arm bent at elbow like reference)
+            if (!isKicking) {
+                const elbowX = -18;
+                const elbowY = -118 + bob;
+
+                ctx.strokeStyle = '#090d16';
+                ctx.lineWidth = 20;
+                ctx.beginPath();
+                ctx.moveTo(-20, -142 + bob);
+                ctx.lineTo(elbowX, elbowY);
+                ctx.lineTo(frontGloveX, frontGloveY);
+                ctx.stroke();
+
+                ctx.strokeStyle = palette.skinMain;
+                ctx.lineWidth = 14;
+                ctx.beginPath();
+                ctx.moveTo(-20, -142 + bob);
+                ctx.lineTo(elbowX, elbowY);
+                ctx.lineTo(frontGloveX, frontGloveY);
+                ctx.stroke();
+
+                ctx.strokeStyle = palette.skinLight;
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.moveTo(-22, -144 + bob);
+                ctx.lineTo(elbowX - 2, elbowY - 2);
+                ctx.stroke();
+
+                drawPixelGlove(frontGloveX, frontGloveY, gloveMain, gloveLight, 1.05);
+            }
+
+            if (boxer.state === 'guard' && boxer.onGround) {
+                ctx.strokeStyle = boxer.ironShieldTimer > 0 ? '#38bdf8' : '#7dd3fc';
+                ctx.lineWidth = boxer.ironShieldTimer > 0 ? 5 : 3;
+                ctx.beginPath();
+                ctx.arc(32, -142 + bob, 38, -0.85, 0.85);
+                ctx.stroke();
+            }
+
+            ctx.restore();
+            ctx.filter = 'none';
+            ctx.restore();
+        }
+
+        function drawForegroundRopesAndEffects() {
+            // Subtle bottom ring canvas apron shadow
+            pxRect(0, H - 8, W, 8, '#090d16');
+
+            if (speedLinesTimer > 0) {
+                ctx.save();
+                ctx.strokeStyle = speedLinesColor;
+                ctx.globalAlpha = Math.min(0.65, speedLinesTimer / 25);
+                ctx.lineWidth = 3;
+                for (let i = 0; i < 22; i++) {
+                    const angle = (i / 22) * Math.PI * 2;
+                    const r1 = 180 + ((i * 37) % 140);
+                    const r2 = W * 0.75;
+                    ctx.beginPath();
+                    ctx.moveTo(W / 2 + Math.cos(angle) * r1, H / 2 + Math.sin(angle) * r1);
+                    ctx.lineTo(W / 2 + Math.cos(angle) * r2, H / 2 + Math.sin(angle) * r2);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            shockwaves.forEach((sw) => {
+                ctx.save();
+                ctx.strokeStyle = sw.color;
+                ctx.globalAlpha = Math.max(0, sw.life / sw.maxLife);
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            particles.forEach((pt) => {
+                ctx.save();
+                ctx.fillStyle = pt.color;
+                ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+                ctx.fillRect(Math.round(pt.x - pt.size / 2), Math.round(pt.y - pt.size / 2), Math.round(pt.size), Math.round(pt.size));
+                ctx.restore();
+            });
+
+            floatingTexts.forEach((ft) => {
+                ctx.save();
+                ctx.font = 'bold 12px "Press Start 2P", monospace';
+                ctx.textAlign = 'center';
+                ctx.globalAlpha = Math.min(1, ft.life / 16);
+                ctx.fillStyle = '#090d16';
+                ctx.fillText(ft.text, Math.round(ft.x + 2), Math.round(ft.y + 2));
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, Math.round(ft.x), Math.round(ft.y));
+                ctx.restore();
+            });
+        }
+
+        // 14-Segment Retro Arcade HP Bar matching reference image
+        function drawSegmentedHpBar(x, y, w, h, hp, maxHp, isLeftToRight) {
+            pxRect(x - 5, y - 5, w + 10, h + 10, '#090d16');
+            pxRect(x - 3, y - 3, w + 6, h + 6, '#f8fafc');
+            pxRect(x - 1, y - 1, w + 2, h + 2, '#090d16');
+
+            const segments = 14;
+            const gap = 3;
+            const segW = Math.floor((w - gap * (segments - 1)) / segments);
+            const ratio = Math.max(0, Math.min(1, hp / maxHp));
+            const activeSegs = Math.ceil(ratio * segments);
+
+            for (let i = 0; i < segments; i++) {
+                const segIndex = isLeftToRight ? i : segments - 1 - i;
+                const sx = x + i * (segW + gap);
+
+                if (segIndex < activeSegs) {
+                    if (isLeftToRight) {
+                        // Green segments with top pixel highlight
+                        pxRect(sx, y, segW, h, hp > 75 ? '#22c55e' : '#ef4444');
+                        pxRect(sx, y, segW, 4, hp > 75 ? '#86efac' : '#fca5a5');
+                    } else {
+                        // Red-to-Gold gradient segments matching P2 bar in reference
+                        const isLowPart = segIndex < 5;
+                        pxRect(sx, y, segW, h, isLowPart ? '#ef4444' : '#facc15');
+                        pxRect(sx, y, segW, 4, isLowPart ? '#fca5a5' : '#fef08a');
+                    }
+                } else {
+                    pxRect(sx, y, segW, h, '#1e293b');
+                }
+            }
+        }
+
+        function drawHUD32Bit() {
+            ctx.save();
+            // Top Center Title: KNOCKOUT!! RETRO BOXING
+            ctx.font = 'bold 25px "Press Start 2P", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#090d16';
+            ctx.fillText('KNOCKOUT!! RETRO BOXING', W / 2 + 3, 45);
+            ctx.fillStyle = '#facc15';
+            ctx.fillText('KNOCKOUT!! RETRO BOXING', W / 2, 42);
+
+            // Left: P1 PLAYER + 14-segment bar + HP
+            ctx.font = 'bold 19px "Press Start 2P", monospace';
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#090d16';
+            ctx.fillText('P1 PLAYER', 44, 80);
+            ctx.fillStyle = '#7dd3fc';
+            ctx.fillText('P1 PLAYER', 42, 78);
+
+            drawSegmentedHpBar(44, 89, 275, 22, p1.hp, p1.maxHp, true);
+
+            ctx.font = 'bold 14px "Press Start 2P", monospace';
+            ctx.fillStyle = '#090d16';
+            ctx.fillText(`HP: ${p1.hp}`, 46, 132);
+            ctx.fillStyle = '#7dd3fc';
+            ctx.fillText(`HP: ${p1.hp}`, 44, 130);
+
+            let p1Buffs = [];
+            if (p1.powerGloveTimer > 0) p1Buffs.push('GLOVE');
+            if (p1.ironShieldTimer > 0) p1Buffs.push('SHIELD');
+            if (p1Buffs.length > 0) {
+                ctx.font = 'bold 9px "Press Start 2P", monospace';
+                ctx.fillStyle = '#facc15';
+                ctx.fillText(`[${p1Buffs.join('+')}]`, 162, 130);
+            }
+
+            // Right: P2 CPU / P2 PLAYER + 14-segment bar + HP
+            ctx.textAlign = 'right';
+            ctx.font = 'bold 19px "Press Start 2P", monospace';
+            ctx.fillStyle = '#090d16';
+            const p2Title = onlineState.active ? 'P2 ONLINE' : (twoPlayerMode ? 'P2 PLAYER' : 'P2 CPU');
+            ctx.fillText(p2Title, W - 42, 80);
+            ctx.fillStyle = '#f87171';
+            ctx.fillText(p2Title, W - 44, 78);
+
+            drawSegmentedHpBar(W - 319, 89, 275, 22, p2.hp, p2.maxHp, false);
+
+            ctx.font = 'bold 14px "Press Start 2P", monospace';
+            ctx.fillStyle = '#090d16';
+            ctx.fillText(`HP: ${p2.hp}`, W - 42, 132);
+            ctx.fillStyle = '#fb923c';
+            ctx.fillText(`HP: ${p2.hp}`, W - 44, 130);
+
+            // Center: ROUND 1 & TIME 1:59
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 16px "Press Start 2P", monospace';
+            ctx.fillStyle = '#090d16';
+            ctx.fillText(`ROUND ${round}`, W / 2 - 58, 92);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(`ROUND ${round}`, W / 2 - 60, 90);
+
+            ctx.font = 'bold 12px "Press Start 2P", monospace';
+            ctx.fillStyle = '#fde047';
+            ctx.fillText('TIME', W / 2 + 64, 76);
+            const totalSecs = Math.ceil(roundTimerFrames / 60);
+            const mins = Math.floor(totalSecs / 60);
+            const secs = totalSecs % 60;
+            ctx.font = 'bold 17px "Press Start 2P", monospace';
+            ctx.fillStyle = '#090d16';
+            ctx.fillText(`${mins}:${String(secs).padStart(2, '0')}`, W / 2 + 66, 99);
+            ctx.fillStyle = '#fef08a';
+            ctx.fillText(`${mins}:${String(secs).padStart(2, '0')}`, W / 2 + 64, 97);
+
+            // SCORE & HI-SCORE centered below bars
+            ctx.font = 'bold 12px "Press Start 2P", monospace';
+            ctx.fillStyle = '#090d16';
+            ctx.fillText(`SCORE ${String(score).padStart(5, '0')}   HI-SCORE ${String(hiScore).padStart(5, '0')}`, W / 2 + 2, 132);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillText(`SCORE ${String(score).padStart(5, '0')}   HI-SCORE ${String(hiScore).padStart(5, '0')}`, W / 2, 130);
+
+            if (p1.comboCount >= 2 && gameState === STATE.FIGHT) {
+                ctx.textAlign = 'left';
+                ctx.font = 'bold 13px "Press Start 2P", monospace';
+                ctx.fillStyle = '#090d16';
+                ctx.fillText(`${p1.comboCount} HIT COMBO!`, 46, 158);
+                ctx.fillStyle = '#fde047';
+                ctx.fillText(`${p1.comboCount} HIT COMBO!`, 44, 156);
+            }
+            if (p2.comboCount >= 2 && gameState === STATE.FIGHT) {
+                ctx.textAlign = 'right';
+                ctx.font = 'bold 13px "Press Start 2P", monospace';
+                ctx.fillStyle = '#090d16';
+                ctx.fillText(`${p2.comboCount} HIT COMBO!`, W - 42, 158);
+                ctx.fillStyle = '#fb923c';
+                ctx.fillText(`${p2.comboCount} HIT COMBO!`, W - 44, 156);
+            }
+
+            // Bottom-Left: CREDITS 02
+            ctx.textAlign = 'left';
+            ctx.font = 'bold 13px "Press Start 2P", monospace';
+            ctx.fillStyle = '#090d16';
+            ctx.fillText(`CREDITS ${String(credits).padStart(2, '0')}`, 34, H - 16);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillText(`CREDITS ${String(credits).padStart(2, '0')}`, 32, H - 18);
+
+            // Bottom-Center Double-Bordered Pill: >> PRESS START TO PAUSE <<
+            const pillW = 500;
+            const pillH = 38;
+            const pillX = (W - pillW) / 2;
+            const pillY = H - 48;
+
+            pxRect(pillX - 4, pillY - 4, pillW + 8, pillH + 8, '#090d16');
+            pxRect(pillX - 2, pillY - 2, pillW + 4, pillH + 4, '#f8fafc');
+            pxRect(pillX + 1, pillY + 1, pillW - 2, pillH - 2, '#0f172a');
+
+            const blink = Math.floor(Date.now() / 420) % 2 === 0;
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 14px "Press Start 2P", monospace';
+            const centerLabel = gameState === STATE.PAUSED ? 'GAME PAUSED - PRESS START' : 'PRESS START TO PAUSE';
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillText('>>', pillX + 34, pillY + 25);
+            ctx.fillText('<<', pillX + pillW - 34, pillY + 25);
+            ctx.fillStyle = blink ? '#facc15' : '#fef08a';
+            ctx.fillText(centerLabel, W / 2, pillY + 25);
+
+            if (bannerTimer > 0 && bannerText) {
+                ctx.save();
+                ctx.font = 'bold 34px "Press Start 2P", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#090d16';
+                ctx.fillText(bannerText, W / 2 + 4, 224);
+                ctx.fillStyle = '#fde047';
+                ctx.fillText(bannerText, W / 2, 220);
+
+                if (bannerSubText) {
+                    ctx.font = 'bold 12px "Press Start 2P", monospace';
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fillText(bannerSubText, W / 2, 248);
+                }
+                ctx.restore();
+            }
+
+            if (gameState === STATE.TITLE) {
+                const k1 = controlConfig.p1Keys;
+                ctx.fillStyle = 'rgba(5, 10, 22, 0.80)';
+                ctx.fillRect(140, 148, W - 280, 250);
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(140, 148, W - 280, 250);
+
+                ctx.textAlign = 'center';
+                ctx.font = 'bold 19px "Press Start 2P", monospace';
+                ctx.fillStyle = '#facc15';
+                ctx.fillText('32-BIT ARCADE (PC & HP)', W / 2, 186);
+
+                ctx.font = 'bold 11px "Press Start 2P", monospace';
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText('TEKAN START / ENTER UNTUK BERTANDING', W / 2, 218);
+
+                ctx.font = '9px "Press Start 2P", monospace';
+                ctx.fillStyle = '#7dd3fc';
+                ctx.fillText(`[${formatKeyCode(k1.left)}/${formatKeyCode(k1.right)}] GERAK • [${formatKeyCode(k1.jump)}] LOMPAT • [${formatKeyCode(k1.guard)}] BLOCK`, W / 2, 252);
+                ctx.fillStyle = '#fde047';
+                ctx.fillText(`[${formatKeyCode(k1.jab)}] JAB • [${formatKeyCode(k1.cross)}] HOOK • [${formatKeyCode(k1.upper)}] UPPER • [${formatKeyCode(k1.kick)}] KICK`, W / 2, 278);
+                ctx.fillStyle = '#e879f9';
+                ctx.fillText('COMBO: JAB→HOOK→KICK & LOMPAT+KICK!', W / 2, 306);
+                ctx.fillStyle = '#4ade80';
+                ctx.fillText('KLIK [⚙ KONTROL] UNTUK ATUR JOYSTICK & KEYBOARD', W / 2, 336);
+            } else if (gameState === STATE.PAUSED) {
+                ctx.fillStyle = 'rgba(5, 10, 22, 0.78)';
+                ctx.fillRect(210, 175, W - 420, 175);
+                ctx.strokeStyle = '#facc15';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(210, 175, W - 420, 175);
+
+                ctx.textAlign = 'center';
+                ctx.font = 'bold 24px "Press Start 2P", monospace';
+                ctx.fillStyle = '#facc15';
+                ctx.fillText('PAUSED', W / 2, 242);
+
+                ctx.font = 'bold 11px "Press Start 2P", monospace';
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText('TEKAN START / ENTER UNTUK LANJUT', W / 2, 285);
+            } else if (gameState === STATE.GAME_OVER) {
+                ctx.fillStyle = 'rgba(5, 10, 22, 0.82)';
+                ctx.fillRect(160, 165, W - 320, 210);
+                ctx.strokeStyle = '#f43f5e';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(160, 165, W - 320, 210);
+
+                ctx.textAlign = 'center';
+                ctx.font = 'bold 26px "Press Start 2P", monospace';
+                ctx.fillStyle = '#f43f5e';
+                ctx.fillText('GAME OVER', W / 2, 218);
+
+                ctx.font = 'bold 14px "Press Start 2P", monospace';
+                ctx.fillStyle = '#fde047';
+                ctx.fillText(matchWinnerText, W / 2, 256);
+
+                ctx.font = 'bold 11px "Press Start 2P", monospace';
+                ctx.fillStyle = '#67e8f9';
+                ctx.fillText(`FINAL SCORE: ${score}`, W / 2, 290);
+
+                ctx.font = 'bold 10px "Press Start 2P", monospace';
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText('TEKAN START / ENTER UNTUK MAIN LAGI', W / 2, 330);
+            }
+
+            ctx.restore();
+        }
+
+        function renderScene() {
+            ctx.save();
+            ctx.imageSmoothingEnabled = false;
+
+            const shakeX = screenShake > 0 ? (Math.random() - 0.5) * screenShake * 2 : 0;
+            const shakeY = screenShake > 0 ? (Math.random() - 0.5) * screenShake * 2 : 0;
+
+            ctx.translate(W / 2 + shakeX, H / 2 + shakeY);
+            ctx.scale(cameraZoom, cameraZoom);
+            ctx.translate(-W / 2, -H / 2);
+
+            drawArena32Bit();
+            drawCoachesAndPhotographers();
+            drawReferee32Bit();
+            drawRingItems();
+            drawRingGirl32Bit();
+
+            if (p1.y <= p2.y) {
+                drawBoxer32Bit(p1, P1_PALETTE);
+                drawBoxer32Bit(p2, P2_PALETTE);
+            } else {
+                drawBoxer32Bit(p2, P2_PALETTE);
+                drawBoxer32Bit(p1, P1_PALETTE);
+            }
+
+            drawForegroundRopesAndEffects();
+            drawHUD32Bit();
+
+            ctx.restore();
+        }
 
         // ========================================================
         // 7. GAME LOOP & KNOCKDOWN / ROUND LOGIC
@@ -1332,9 +2964,42 @@
         }
 
         function handleContinuousInput() {
-            const p1L = keys['KeyA'] || touchCtrl.left || (!twoPlayerMode && keys['ArrowLeft']);
-            const p1R = keys['KeyD'] || touchCtrl.right || (!twoPlayerMode && keys['ArrowRight']);
-            const p1G = keys['KeyS'] || touchCtrl.guard || (!twoPlayerMode && keys['ArrowDown']);
+            const k1 = controlConfig.p1Keys;
+            const k2 = controlConfig.p2Keys;
+
+            if (onlineState.active) {
+                if (onlineState.role === 'host') {
+                    // Host controls P1 locally
+                    const p1L = keys[k1.left] || touchCtrl.left || keys['ArrowLeft'];
+                    const p1R = keys[k1.right] || touchCtrl.right || keys['ArrowRight'];
+                    const p1G = keys[k1.guard] || touchCtrl.guard || keys['ArrowDown'];
+
+                    p1.setGuard(p1G);
+                    if (p1L && !p1R) p1.move(-1);
+                    else if (p1R && !p1L) p1.move(1);
+                    else if (!p1G && p1.onGround && p1.state === 'walk') p1.state = 'idle';
+
+                    // Host applies Guest's remote inputs to P2
+                    const gr = onlineState.guestRemote;
+                    if (gr.jumpSeq > onlineState.appliedGuestJumpSeq) {
+                        onlineState.appliedGuestJumpSeq = gr.jumpSeq;
+                        p2.jump();
+                    }
+                    if (gr.attackSeq > onlineState.appliedGuestAttackSeq && gr.attackType) {
+                        onlineState.appliedGuestAttackSeq = gr.attackSeq;
+                        p2.startAttack(gr.attackType);
+                    }
+                    p2.setGuard(gr.guard);
+                    if (gr.left && !gr.right) p2.move(-1);
+                    else if (gr.right && !gr.left) p2.move(1);
+                    else if (!gr.guard && p2.onGround && p2.state === 'walk') p2.state = 'idle';
+                }
+                return;
+            }
+
+            const p1L = keys[k1.left] || touchCtrl.left || (!twoPlayerMode && keys['ArrowLeft']);
+            const p1R = keys[k1.right] || touchCtrl.right || (!twoPlayerMode && keys['ArrowRight']);
+            const p1G = keys[k1.guard] || touchCtrl.guard || (!twoPlayerMode && keys['ArrowDown']);
 
             p1.setGuard(p1G);
             if (p1L && !p1R) p1.move(-1);
@@ -1342,9 +3007,9 @@
             else if (!p1G && p1.onGround && p1.state === 'walk') p1.state = 'idle';
 
             if (twoPlayerMode) {
-                const p2L = keys['ArrowLeft'];
-                const p2R = keys['ArrowRight'];
-                const p2G = keys['ArrowDown'];
+                const p2L = keys[k2.left];
+                const p2R = keys[k2.right];
+                const p2G = keys[k2.guard];
 
                 p2.setGuard(p2G);
                 if (p2L && !p2R) p2.move(-1);
@@ -1356,6 +3021,18 @@
         }
 
         function updateWorld() {
+            // In Online Guest mode, Host runs authoritative physics & Guest syncs state
+            if (onlineState.active && onlineState.role === 'guest') {
+                syncGuestContinuousInput();
+                if (screenShake > 0) screenShake = Math.max(0, screenShake - 0.65);
+                if (bannerTimer > 0) bannerTimer--;
+                if (speedLinesTimer > 0) speedLinesTimer--;
+                cameraZoom += (1.0 - cameraZoom) * 0.12;
+                p1.animFrame++;
+                p2.animFrame++;
+                return;
+            }
+
             if (screenShake > 0) screenShake = Math.max(0, screenShake - 0.65);
             if (bannerTimer > 0) bannerTimer--;
             if (speedLinesTimer > 0) speedLinesTimer--;
@@ -1375,7 +3052,6 @@
                 return;
             }
 
-            // Update Ring Items physics even during ring girl / fight
             for (let i = ringItems.length - 1; i >= 0; i--) {
                 const it = ringItems[i];
                 it.bobPhase += 0.12;
@@ -1405,7 +3081,6 @@
                     return;
                 }
 
-                // Coaches toss Power-Up Items periodically
                 itemSpawnTimer--;
                 if (itemSpawnTimer <= 0 && ringItems.length < 2) {
                     const lowHpExists = p1.hp < p1.maxHp * 0.4 || p2.hp < p2.maxHp * 0.4;
@@ -1472,7 +3147,6 @@
                 }
             }
 
-            // Update Particles, Shockwaves & Floating Texts
             for (let i = particles.length - 1; i >= 0; i--) {
                 const pt = particles[i];
                 pt.x += pt.vx;
@@ -1496,932 +3170,484 @@
                 ft.life--;
                 if (ft.life <= 0) floatingTexts.splice(i, 1);
             }
+
+            if (onlineState.active && onlineState.role === 'host') {
+                syncHostRoomState();
+            }
         }
 
-        function finishRoundByTime() {
-            sfx.bellRing();
-            if (p1.hp >= p2.hp) {
-                addScore(1200 * round);
-                if (round < maxRounds) {
-                    gameState = STATE.ROUND_OVER;
-                    kdTimer = 150;
-                    bannerText = 'TIME OVER - P1 LEADS!';
-                    bannerSubText = `ROUND ${round + 1} NEXT...`;
-                    bannerTimer = 140;
+        // ========================================================
+        // MULTIPLAYER REAL-TIME SYNC FUNCTIONS
+        // ========================================================
+        function generateRoomCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let res = '';
+            for (let i = 0; i < 4; i++) {
+                res += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return res;
+        }
+
+        function setOnlineStatus(msg, isSuccess = false) {
+            const box = document.getElementById('onlineStatusBox');
+            if (!box) return;
+            box.textContent = msg;
+            box.className = isSuccess
+                ? 'bg-emerald-950/90 border border-emerald-400 rounded-xl p-2.5 text-center text-[8px] text-emerald-200'
+                : 'bg-indigo-950/80 border border-indigo-500/70 rounded-xl p-2.5 text-center text-[8px] text-indigo-200';
+        }
+
+        function sendGuestAction(kind, attackType) {
+            if (!onlineState.active || onlineState.role !== 'guest' || !db || !currentUser || !onlineState.roomCode) return;
+            if (kind === 'jump') {
+                onlineState.guestLocalSeq.jumpSeq++;
+            } else if (kind === 'attack') {
+                onlineState.guestLocalSeq.attackSeq++;
+                onlineState.guestLocalSeq.attackType = attackType;
+            }
+            pushGuestInputDoc(true);
+        }
+
+        function syncGuestContinuousInput() {
+            if (!onlineState.active || onlineState.role !== 'guest') return;
+            pushGuestInputDoc(false);
+        }
+
+        function pushGuestInputDoc(forceImmediate) {
+            if (!db || !currentUser || !onlineState.roomCode) return;
+            const now = Date.now();
+            if (!forceImmediate && now - onlineState.lastInputSyncMs < 85) return;
+            onlineState.lastInputSyncMs = now;
+
+            const k1 = controlConfig.p1Keys;
+            const gLeft = Boolean(keys[k1.left] || touchCtrl.left || keys['ArrowLeft']);
+            const gRight = Boolean(keys[k1.right] || touchCtrl.right || keys['ArrowRight']);
+            const gGuard = Boolean(keys[k1.guard] || touchCtrl.guard || keys['ArrowDown']);
+
+            const inputRef = doc(db, 'artifacts', appId, 'public', 'data', 'boxing_rooms', `${onlineState.roomCode}_guest`);
+            setDoc(inputRef, {
+                left: gLeft,
+                right: gRight,
+                guard: gGuard,
+                jumpSeq: onlineState.guestLocalSeq.jumpSeq,
+                attackSeq: onlineState.guestLocalSeq.attackSeq,
+                attackType: onlineState.guestLocalSeq.attackType,
+                updatedAt: now
+            }).catch(() => {});
+        }
+
+        function syncHostRoomState() {
+            if (!db || !currentUser || !onlineState.roomCode) return;
+            const now = Date.now();
+            if (now - onlineState.lastSyncMs < 95) return;
+            onlineState.lastSyncMs = now;
+
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'boxing_rooms', onlineState.roomCode);
+            updateDoc(roomRef, {
+                gameState,
+                round,
+                roundTimerFrames,
+                score,
+                bannerText,
+                bannerSubText,
+                bannerTimer,
+                matchWinnerText,
+                ringGirlX: ringGirl.x,
+                ringGirlActive: ringGirl.active,
+                itemsJson: JSON.stringify(ringItems),
+                p1: {
+                    x: Math.round(p1.x),
+                    y: Math.round(p1.y),
+                    hp: p1.hp,
+                    facing: p1.facing,
+                    state: p1.state,
+                    atkType: p1.currentAttack ? p1.currentAttack.type : null,
+                    combo: p1.comboCount,
+                    glove: p1.powerGloveTimer,
+                    shield: p1.ironShieldTimer
+                },
+                p2: {
+                    x: Math.round(p2.x),
+                    y: Math.round(p2.y),
+                    hp: p2.hp,
+                    facing: p2.facing,
+                    state: p2.state,
+                    atkType: p2.currentAttack ? p2.currentAttack.type : null,
+                    combo: p2.comboCount,
+                    glove: p2.powerGloveTimer,
+                    shield: p2.ironShieldTimer
+                },
+                updatedAt: now
+            }).catch(() => {});
+        }
+
+        async function createOnlineRoom() {
+            if (!db || !currentUser) {
+                setOnlineStatus('Server multiplayer belum siap, coba beberapa detik lagi.');
+                return;
+            }
+            leaveOnlineMatch(false);
+            const code = generateRoomCode();
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'boxing_rooms', code);
+            const guestRef = doc(db, 'artifacts', appId, 'public', 'data', 'boxing_rooms', `${code}_guest`);
+
+            try {
+                await setDoc(guestRef, {
+                    left: false, right: false, guard: false,
+                    jumpSeq: 0, attackSeq: 0, attackType: null, updatedAt: Date.now()
+                });
+                await setDoc(roomRef, {
+                    hostId: currentUserId,
+                    guestId: null,
+                    status: 'waiting',
+                    gameState: STATE.TITLE,
+                    round: 1,
+                    roundTimerFrames: 120 * 60,
+                    score: 0,
+                    updatedAt: Date.now()
+                });
+
+                onlineState.active = true;
+                onlineState.role = 'host';
+                onlineState.roomCode = code;
+                onlineState.opponentConnected = false;
+                twoPlayerMode = false;
+
+                modeBtn.textContent = `ONLINE: ${code}`;
+                document.getElementById('createdRoomCode').textContent = code;
+                document.getElementById('activeRoomBox').classList.remove('hidden');
+                document.getElementById('activeRoomBox').classList.add('flex');
+                document.getElementById('leaveOnlineBtn').classList.remove('hidden');
+                setOnlineStatus(`Room ${code} dibuat! Menunggu P2 bergabung...`, true);
+
+                // Listen for Guest joining
+                onlineState.unsubRoom = onSnapshot(roomRef, (snap) => {
+                    if (!snap.exists()) return;
+                    const data = snap.data();
+                    if (data.guestId && !onlineState.opponentConnected) {
+                        onlineState.opponentConnected = true;
+                        setOnlineStatus(`P2 TERHUBUNG! Pertandingan dimulai!`, true);
+                        closeOnlineModal();
+                        startNewMatch();
+                    }
+                }, () => {});
+
+                // Listen for Guest inputs
+                onlineState.unsubGuestInput = onSnapshot(guestRef, (snap) => {
+                    if (!snap.exists()) return;
+                    const g = snap.data();
+                    onlineState.guestRemote.left = Boolean(g.left);
+                    onlineState.guestRemote.right = Boolean(g.right);
+                    onlineState.guestRemote.guard = Boolean(g.guard);
+                    onlineState.guestRemote.jumpSeq = g.jumpSeq || 0;
+                    onlineState.guestRemote.attackSeq = g.attackSeq || 0;
+                    onlineState.guestRemote.attackType = g.attackType || null;
+                }, () => {});
+            } catch (err) {
+                setOnlineStatus('Gagal membuat room. Periksa koneksi internet.');
+            }
+        }
+
+        async function joinOnlineRoom() {
+            if (!db || !currentUser) {
+                setOnlineStatus('Server multiplayer belum siap.');
+                return;
+            }
+            const rawCode = (document.getElementById('joinRoomInput').value || '').trim().toUpperCase();
+            if (rawCode.length !== 4) {
+                setOnlineStatus('Masukkan 4 karakter kode room yang valid!');
+                return;
+            }
+
+            try {
+                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'boxing_rooms', rawCode);
+                const snap = await getDoc(roomRef);
+                if (!snap.exists()) {
+                    setOnlineStatus(`Room "${rawCode}" tidak ditemukan!`);
+                    return;
+                }
+                const roomData = snap.data();
+                if (roomData.guestId && roomData.guestId !== currentUserId) {
+                    setOnlineStatus(`Room "${rawCode}" sudah penuh!`);
+                    return;
+                }
+
+                leaveOnlineMatch(false);
+                await updateDoc(roomRef, {
+                    guestId: currentUserId,
+                    status: 'playing'
+                });
+
+                onlineState.active = true;
+                onlineState.role = 'guest';
+                onlineState.roomCode = rawCode;
+                onlineState.opponentConnected = true;
+                twoPlayerMode = false;
+
+                modeBtn.textContent = `P2 ROOM: ${rawCode}`;
+                document.getElementById('leaveOnlineBtn').classList.remove('hidden');
+                setOnlineStatus(`Berhasil gabung Room ${rawCode} sebagai P2 MERAH!`, true);
+                closeOnlineModal();
+
+                // Subscribe to Host's authoritative game state
+                onlineState.unsubRoom = onSnapshot(roomRef, (docSnap) => {
+                    if (!docSnap.exists()) return;
+                    const d = docSnap.data();
+                    if (d.gameState) gameState = d.gameState;
+                    if (typeof d.round === 'number') round = d.round;
+                    if (typeof d.roundTimerFrames === 'number') roundTimerFrames = d.roundTimerFrames;
+                    if (typeof d.score === 'number') score = d.score;
+                    if (typeof d.bannerText === 'string') bannerText = d.bannerText;
+                    if (typeof d.bannerSubText === 'string') bannerSubText = d.bannerSubText;
+                    if (typeof d.bannerTimer === 'number') bannerTimer = d.bannerTimer;
+                    if (typeof d.matchWinnerText === 'string') matchWinnerText = d.matchWinnerText;
+                    if (typeof d.ringGirlX === 'number') ringGirl.x = d.ringGirlX;
+                    if (typeof d.ringGirlActive === 'boolean') ringGirl.active = d.ringGirlActive;
+                    if (d.itemsJson) {
+                        try { ringItems = JSON.parse(d.itemsJson); } catch (e) {}
+                    }
+
+                    if (d.p1) {
+                        p1.x += (d.p1.x - p1.x) * 0.55;
+                        p1.y = d.p1.y;
+                        p1.hp = d.p1.hp;
+                        p1.facing = d.p1.facing;
+                        p1.state = d.p1.state;
+                        p1.currentAttack = d.p1.atkType ? ATTACKS[d.p1.atkType] : null;
+                        p1.comboCount = d.p1.combo || 0;
+                        p1.powerGloveTimer = d.p1.glove || 0;
+                        p1.ironShieldTimer = d.p1.shield || 0;
+                    }
+                    if (d.p2) {
+                        if (d.p2.hp < p2.hp) {
+                            screenShake = 6;
+                            triggerVibrate(45);
+                        }
+                        p2.x += (d.p2.x - p2.x) * 0.55;
+                        p2.y = d.p2.y;
+                        p2.hp = d.p2.hp;
+                        p2.facing = d.p2.facing;
+                        p2.state = d.p2.state;
+                        p2.currentAttack = d.p2.atkType ? ATTACKS[d.p2.atkType] : null;
+                        p2.comboCount = d.p2.combo || 0;
+                        p2.powerGloveTimer = d.p2.glove || 0;
+                        p2.ironShieldTimer = d.p2.shield || 0;
+                    }
+                }, () => {});
+            } catch (err) {
+                setOnlineStatus('Gagal bergabung ke room.');
+            }
+        }
+
+        function leaveOnlineMatch(resetToTitle = true) {
+            if (onlineState.unsubRoom) {
+                onlineState.unsubRoom();
+                onlineState.unsubRoom = null;
+            }
+            if (onlineState.unsubGuestInput) {
+                onlineState.unsubGuestInput();
+                onlineState.unsubGuestInput = null;
+            }
+            onlineState.active = false;
+            onlineState.role = null;
+            onlineState.roomCode = null;
+            onlineState.opponentConnected = false;
+
+            modeBtn.textContent = twoPlayerMode ? '2P LOCAL' : '1P VS CPU';
+            document.getElementById('activeRoomBox').classList.add('hidden');
+            document.getElementById('activeRoomBox').classList.remove('flex');
+            document.getElementById('leaveOnlineBtn').classList.add('hidden');
+            setOnlineStatus('Status: Belum terhubung ke room online.');
+
+            if (resetToTitle) {
+                gameState = STATE.TITLE;
+                p1.resetForRound();
+                p2.resetForRound();
+            }
+        }
+
+        const onlineModal = document.getElementById('onlineModal');
+        function openOnlineModal() {
+            onlineModal.classList.remove('hidden');
+            onlineModal.classList.add('flex');
+        }
+        function closeOnlineModal() {
+            onlineModal.classList.add('hidden');
+            onlineModal.classList.remove('flex');
+        }
+
+        document.getElementById('onlineBtn').addEventListener('click', openOnlineModal);
+        document.getElementById('closeOnlineX').addEventListener('click', closeOnlineModal);
+        document.getElementById('closeOnlineBtn').addEventListener('click', closeOnlineModal);
+        document.getElementById('createRoomBtn').addEventListener('click', createOnlineRoom);
+        document.getElementById('joinRoomBtn').addEventListener('click', joinOnlineRoom);
+        document.getElementById('leaveOnlineBtn').addEventListener('click', () => leaveOnlineMatch(true));
+
+        document.getElementById('copyRoomCodeBtn').addEventListener('click', () => {
+            const code = document.getElementById('createdRoomCode').textContent;
+            const temp = document.createElement('textarea');
+            temp.value = code;
+            document.body.appendChild(temp);
+            temp.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(temp);
+            setOnlineStatus(`Kode Room "${code}" berhasil disalin!`, true);
+        });
+
+        const settingsModal = document.getElementById('settingsModal');
+        const tabJoyBtn = document.getElementById('tabJoyBtn');
+        const tabKeyBtn = document.getElementById('tabKeyBtn');
+        const panelJoy = document.getElementById('panelJoy');
+        const panelKey = document.getElementById('panelKey');
+        const joyVisibilitySelect = document.getElementById('joyVisibilitySelect');
+        const joyScaleRange = document.getElementById('joyScaleRange');
+        const joyScaleVal = document.getElementById('joyScaleVal');
+        const joyOpacityRange = document.getElementById('joyOpacityRange');
+        const joyOpacityVal = document.getElementById('joyOpacityVal');
+        const swapHandsBtn = document.getElementById('swapHandsBtn');
+
+        function syncSettingsModalUI() {
+            if (joyVisibilitySelect) joyVisibilitySelect.value = controlConfig.joyVisibility;
+            if (joyScaleRange) joyScaleRange.value = String(controlConfig.joyScale);
+            if (joyScaleVal) joyScaleVal.textContent = `${controlConfig.joyScale}%`;
+            if (joyOpacityRange) joyOpacityRange.value = String(controlConfig.joyOpacity);
+            if (joyOpacityVal) joyOpacityVal.textContent = `${controlConfig.joyOpacity}%`;
+            if (swapHandsBtn) {
+                swapHandsBtn.textContent = controlConfig.swapHands ? 'ON (KIDAL)' : 'OFF (NORMAL)';
+            }
+
+            document.querySelectorAll('.gap-opt-btn').forEach((btn) => {
+                const gapVal = parseInt(btn.getAttribute('data-gap'), 10);
+                if (gapVal === controlConfig.joyGap) {
+                    btn.className = 'gap-opt-btn bg-cyan-600 text-slate-950 border border-cyan-300 px-2 py-1 rounded text-[8px] font-bold cursor-pointer';
                 } else {
-                    gameState = STATE.GAME_OVER;
-                    matchWinnerText = twoPlayerMode ? 'P1 WINS BY DECISION!' : 'CHAMPION BY DECISION!';
+                    btn.className = 'gap-opt-btn bg-slate-900 border border-slate-600 px-2 py-1 rounded text-[8px] cursor-pointer';
                 }
-            } else {
-                gameState = STATE.GAME_OVER;
-                matchWinnerText = twoPlayerMode ? 'P2 WINS BY DECISION!' : 'CPU WINS BY DECISION!';
-            }
+            });
+
+            renderKeyRemapLists();
         }
 
-        // ========================================================
-        // 8. 32-BIT RENDERING ENGINE (ARENA, PEOPLE, ITEMS, BOXERS, HUD)
-        // ========================================================
-        function drawArena32Bit() {
-            const gradSky = ctx.createLinearGradient(0, 0, 0, 320);
-            gradSky.addColorStop(0, '#070b19');
-            gradSky.addColorStop(0.55, '#131d3b');
-            gradSky.addColorStop(1, '#1e1b4b');
-            ctx.fillStyle = gradSky;
-            ctx.fillRect(0, 0, W, 330);
+        function renderKeyRemapLists() {
+            const buildList = (containerId, playerKey) => {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                container.innerHTML = '';
+                const keyMap = playerKey === 'p1' ? controlConfig.p1Keys : controlConfig.p2Keys;
 
-            const spotPositions = [110, 260, 700, 850];
-            spotPositions.forEach((sx, idx) => {
-                const pulse = 0.14 + Math.sin(Date.now() * 0.004 + idx) * 0.04;
-                const cone = ctx.createLinearGradient(sx, 75, sx + (sx < W / 2 ? 90 : -90), 360);
-                cone.addColorStop(0, `rgba(254, 240, 138, ${pulse * 1.6})`);
-                cone.addColorStop(1, 'rgba(254, 240, 138, 0)');
-                ctx.fillStyle = cone;
-                ctx.beginPath();
-                ctx.moveTo(sx - 18, 75);
-                ctx.lineTo(sx + 18, 75);
-                ctx.lineTo(sx + (sx < W / 2 ? 160 : -160), 360);
-                ctx.lineTo(sx + (sx < W / 2 ? -40 : 40), 360);
-                ctx.closePath();
-                ctx.fill();
-            });
+                ACTION_LABELS.forEach((item) => {
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center justify-between gap-2 bg-slate-900/90 px-2 py-1.5 rounded border border-slate-700/80';
 
-            // 32-Bit Crowd Spectators
-            const bounceAmp = 2 + crowdExcitement * 7;
-            crowdMembers.forEach((c) => {
-                const bounce = Math.abs(Math.sin(Date.now() * 0.008 + c.phase)) * bounceAmp;
-                const cy = c.y - bounce;
+                    const lbl = document.createElement('span');
+                    lbl.className = 'text-[8px] text-slate-200';
+                    lbl.textContent = item.label;
 
-                ctx.fillStyle = c.shirtColor;
-                ctx.fillRect(c.x - 8, cy + 8, 16, 14);
-                ctx.fillStyle = c.skinColor;
-                ctx.beginPath();
-                ctx.arc(c.x, cy + 2, 5.5, 0, Math.PI * 2);
-                ctx.fill();
+                    const btn = document.createElement('button');
+                    const isListening = listeningKeyTarget && listeningKeyTarget.player === playerKey && listeningKeyTarget.action === item.id;
+                    btn.className = isListening
+                        ? 'bg-amber-400 text-slate-950 font-bold px-2 py-1 rounded text-[8px] min-w-[68px] animate-pulse cursor-pointer'
+                        : 'bg-slate-800 hover:bg-slate-700 text-yellow-300 border border-slate-600 px-2 py-1 rounded text-[8px] min-w-[68px] cursor-pointer';
+                    btn.textContent = isListening ? 'TEKAN...' : formatKeyCode(keyMap[item.id]);
 
-                if (crowdExcitement > 0.55 && c.phase % 3 === 0) {
-                    ctx.strokeStyle = c.skinColor;
-                    ctx.lineWidth = 2.5;
-                    ctx.beginPath();
-                    ctx.moveTo(c.x - 7, cy + 9);
-                    ctx.lineTo(c.x - 11, cy - 3);
-                    ctx.moveTo(c.x + 7, cy + 9);
-                    ctx.lineTo(c.x + 11, cy - 3);
-                    ctx.stroke();
-                }
+                    btn.addEventListener('click', () => {
+                        listeningKeyTarget = { player: playerKey, action: item.id };
+                        document.getElementById('keyListenBanner').classList.remove('hidden');
+                        renderKeyRemapLists();
+                    });
 
-                if (c.hasBanner) {
-                    ctx.fillStyle = '#fef08a';
-                    ctx.fillRect(c.x - 22, cy - 22, 44, 13);
-                    ctx.strokeStyle = '#0f172a';
-                    ctx.lineWidth = 2;
-                    ctx.strokeRect(c.x - 22, cy - 22, 44, 13);
-                    ctx.fillStyle = '#0f172a';
-                    ctx.font = '7px "Press Start 2P", monospace';
-                    ctx.textAlign = 'center';
-                    ctx.fillText(c.bannerLabel, c.x, cy - 13);
-                }
-            });
-
-            // Arena String Lights
-            ctx.strokeStyle = '#334155';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(0, 275);
-            ctx.quadraticCurveTo(W / 2, 305, W, 275);
-            ctx.stroke();
-            for (let lx = 60; lx < W - 40; lx += 68) {
-                const ly = 277 + Math.sin((lx / W) * Math.PI) * 22;
-                ctx.fillStyle = '#fde047';
-                ctx.beginPath();
-                ctx.arc(lx, ly, 4, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            // Ring Apron & Checkered Canvas Floor
-            const apronGrad = ctx.createLinearGradient(0, 315, 0, 355);
-            apronGrad.addColorStop(0, '#0f172a');
-            apronGrad.addColorStop(1, '#1e293b');
-            ctx.fillStyle = apronGrad;
-            ctx.fillRect(0, 315, W, 38);
-
-            const tileRows = 6;
-            const tileCols = 20;
-            const floorTop = 348;
-            const floorBottom = H;
-            for (let r = 0; r < tileRows; r++) {
-                const t0 = r / tileRows;
-                const t1 = (r + 1) / tileRows;
-                const y0 = floorTop + Math.pow(t0, 1.18) * (floorBottom - floorTop);
-                const y1 = floorTop + Math.pow(t1, 1.18) * (floorBottom - floorTop);
-
-                for (let c = 0; c < tileCols; c++) {
-                    const x0 = (c / tileCols) * W;
-                    const x1 = ((c + 1) / tileCols) * W;
-                    const isLight = (r + c) % 2 === 0;
-                    ctx.fillStyle = isLight ? '#d6a972' : '#9c6b3b';
-                    ctx.fillRect(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
-                }
-            }
-
-            // Corner Posts & Turnbuckle Pads
-            ctx.fillStyle = '#78350f';
-            ctx.fillRect(118, 215, 18, 175);
-            ctx.fillRect(W - 136, 215, 18, 175);
-
-            ctx.fillStyle = '#2563eb';
-            ctx.fillRect(112, 232, 30, 126);
-            ctx.strokeStyle = '#93c5fd';
-            ctx.lineWidth = 2;
-            ctx.strokeRect(112, 232, 30, 126);
-
-            ctx.fillStyle = '#dc2626';
-            ctx.fillRect(W - 142, 232, 30, 126);
-            ctx.strokeStyle = '#fca5a5';
-            ctx.lineWidth = 2;
-            ctx.strokeRect(W - 142, 232, 30, 126);
-
-            // Back Ring Ropes
-            const ropeYs = [248, 286, 324];
-            ropeYs.forEach((ry) => {
-                ctx.fillStyle = '#0f172a';
-                ctx.fillRect(136, ry - 2, W - 272, 9);
-                ctx.fillStyle = '#f8fafc';
-                ctx.fillRect(136, ry, W - 272, 5);
-            });
-        }
-
-        function drawCoachesAndPhotographers() {
-            const drawCoach = (c, isLeft) => {
-                ctx.save();
-                ctx.translate(c.x, c.y);
-                if (!isLeft) ctx.scale(-1, 1);
-
-                ctx.fillStyle = isLeft ? '#1e40af' : '#991b1b';
-                ctx.fillRect(-13, 12, 26, 22);
-                ctx.fillStyle = '#e5a978';
-                ctx.beginPath();
-                ctx.arc(0, 2, 8, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = '#f8fafc';
-                ctx.fillRect(-9, -8, 18, 5);
-
-                const waveAngle = Math.sin(c.towelWave) * 0.45;
-                ctx.save();
-                ctx.translate(12, 14);
-                ctx.rotate(waveAngle);
-                ctx.fillStyle = isLeft ? '#60a5fa' : '#f87171';
-                ctx.fillRect(0, -4, 22, 10);
-                ctx.restore();
-
-                ctx.restore();
+                    row.appendChild(lbl);
+                    row.appendChild(btn);
+                    container.appendChild(row);
+                });
             };
 
-            drawCoach(coaches.left, true);
-            drawCoach(coaches.right, false);
+            buildList('p1KeyList', 'p1');
+            buildList('p2KeyList', 'p2');
+        }
 
-            photographers.forEach((p) => {
-                ctx.save();
-                ctx.translate(p.x, p.y);
-                ctx.fillStyle = '#1e293b';
-                ctx.fillRect(-12, 8, 24, 20);
-                ctx.fillStyle = '#e0ac69';
-                ctx.beginPath();
-                ctx.arc(0, -1, 7, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = '#0f172a';
-                ctx.fillRect(4, -5, 11, 8);
-                ctx.fillStyle = '#38bdf8';
-                ctx.fillRect(13, -4, 3, 6);
+        function openSettingsModal() {
+            if (gameState === STATE.FIGHT || gameState === STATE.RING_GIRL) {
+                previousStateBeforePause = gameState;
+                gameState = STATE.PAUSED;
+            }
+            listeningKeyTarget = null;
+            document.getElementById('keyListenBanner').classList.add('hidden');
+            syncSettingsModalUI();
+            settingsModal.classList.remove('hidden');
+            settingsModal.classList.add('flex');
+        }
 
-                if (p.flash > 0) {
-                    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-                    ctx.beginPath();
-                    ctx.arc(16, -2, 26 + (8 - p.flash) * 5, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-                ctx.restore();
+        function closeSettingsModal() {
+            listeningKeyTarget = null;
+            document.getElementById('keyListenBanner').classList.add('hidden');
+            saveControlConfig();
+            applyControlVisuals();
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex');
+        }
+
+        document.getElementById('settingsBtn').addEventListener('click', openSettingsModal);
+        document.getElementById('closeSettingsX').addEventListener('click', closeSettingsModal);
+        document.getElementById('saveCloseSettingsBtn').addEventListener('click', closeSettingsModal);
+
+        tabJoyBtn.addEventListener('click', () => {
+            tabJoyBtn.className = 'py-2.5 px-3 text-center bg-cyan-600 text-slate-950 font-bold cursor-pointer';
+            tabKeyBtn.className = 'py-2.5 px-3 text-center bg-slate-900 text-slate-300 hover:bg-slate-800 cursor-pointer';
+            panelJoy.classList.remove('hidden');
+            panelKey.classList.add('hidden');
+        });
+
+        tabKeyBtn.addEventListener('click', () => {
+            tabKeyBtn.className = 'py-2.5 px-3 text-center bg-cyan-600 text-slate-950 font-bold cursor-pointer';
+            tabJoyBtn.className = 'py-2.5 px-3 text-center bg-slate-900 text-slate-300 hover:bg-slate-800 cursor-pointer';
+            panelKey.classList.remove('hidden');
+            panelJoy.classList.add('hidden');
+            renderKeyRemapLists();
+        });
+
+        joyVisibilitySelect.addEventListener('change', () => {
+            controlConfig.joyVisibility = joyVisibilitySelect.value;
+            saveControlConfig();
+            applyControlVisuals();
+        });
+
+        joyScaleRange.addEventListener('input', () => {
+            controlConfig.joyScale = parseInt(joyScaleRange.value, 10);
+            joyScaleVal.textContent = `${controlConfig.joyScale}%`;
+            saveControlConfig();
+            applyControlVisuals();
+        });
+
+        joyOpacityRange.addEventListener('input', () => {
+            controlConfig.joyOpacity = parseInt(joyOpacityRange.value, 10);
+            joyOpacityVal.textContent = `${controlConfig.joyOpacity}%`;
+            saveControlConfig();
+            applyControlVisuals();
+        });
+
+        document.querySelectorAll('.gap-opt-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                controlConfig.joyGap = parseInt(btn.getAttribute('data-gap'), 10);
+                saveControlConfig();
+                applyControlVisuals();
+                syncSettingsModalUI();
             });
-        }
-
-        function drawRingItems() {
-            ringItems.forEach((it) => {
-                const bobY = it.landed ? Math.sin(it.bobPhase) * 4 : 0;
-                const iy = it.y + bobY;
-
-                ctx.fillStyle = 'rgba(0,0,0,0.4)';
-                ctx.beginPath();
-                ctx.ellipse(it.x, GROUND_Y + 12, 18, 5, 0, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.save();
-                ctx.translate(it.x, iy);
-                ctx.fillStyle = it.color;
-                ctx.strokeStyle = '#090d16';
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.roundRect(-14, -18, 28, 24, 6);
-                ctx.fill();
-                ctx.stroke();
-
-                ctx.fillStyle = it.accent;
-                ctx.font = 'bold 9px "Press Start 2P", monospace';
-                ctx.textAlign = 'center';
-                const icon = it.id === 'drink' ? '+' : (it.id === 'glove' ? '★' : '◈');
-                ctx.fillText(icon, 0, -2);
-                ctx.restore();
-            });
-        }
-
-        function drawReferee32Bit() {
-            const rx = W / 2;
-            const ry = 338;
-            const countPose = gameState === STATE.KNOCKDOWN;
-            const bob = countPose ? Math.sin(Date.now() * 0.015) * 4 : Math.sin(Date.now() * 0.005) * 2;
-
-            ctx.save();
-            ctx.translate(rx, ry + bob);
-
-            ctx.fillStyle = '#111827';
-            ctx.fillRect(-13, 28, 10, 34);
-            ctx.fillRect(3, 28, 10, 34);
-
-            ctx.fillStyle = '#f8fafc';
-            ctx.fillRect(-14, -4, 28, 34);
-            ctx.fillStyle = '#0f172a';
-            ctx.fillRect(-14, 2, 28, 4);
-            ctx.fillRect(-14, 12, 28, 4);
-            ctx.fillRect(-14, 22, 28, 4);
-
-            ctx.fillStyle = '#e5a978';
-            ctx.beginPath();
-            ctx.arc(0, -15, 10, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#334155';
-            ctx.fillRect(-9, -25, 18, 5);
-
-            ctx.strokeStyle = '#f8fafc';
-            ctx.lineWidth = 5;
-            ctx.beginPath();
-            if (countPose) {
-                ctx.moveTo(-14, 4);
-                ctx.lineTo(-26, 22);
-                ctx.moveTo(14, 4);
-                ctx.lineTo(26, 20);
-            } else {
-                ctx.moveTo(-14, 4);
-                ctx.lineTo(-24, 16);
-                ctx.moveTo(14, 4);
-                ctx.lineTo(24, 16);
-            }
-            ctx.stroke();
-
-            ctx.restore();
-        }
-
-        function drawRingGirl32Bit() {
-            if (!ringGirl.active) return;
-            const gx = ringGirl.x;
-            const gy = 392 + Math.abs(Math.sin(Date.now() * 0.012)) * -4;
-
-            ctx.save();
-            ctx.translate(gx, gy);
-
-            ctx.fillStyle = 'rgba(0,0,0,0.4)';
-            ctx.beginPath();
-            ctx.ellipse(0, 42, 22, 6, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#f1c27d';
-            ctx.fillRect(-6, 12, 12, 28);
-            ctx.fillStyle = '#ec4899';
-            ctx.fillRect(-10, -14, 20, 26);
-            ctx.fillStyle = '#f472b6';
-            ctx.fillRect(-12, 10, 24, 7);
-
-            ctx.beginPath();
-            ctx.arc(0, -24, 8.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#78350f';
-            ctx.fillRect(-9, -32, 18, 8);
-            ctx.fillRect(-10, -24, 4, 16);
-
-            ctx.fillStyle = '#fef08a';
-            ctx.strokeStyle = '#0f172a';
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.roundRect(10, -34, 46, 30, 5);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = '#be185d';
-            ctx.font = 'bold 10px "Press Start 2P", monospace';
-            ctx.textAlign = 'center';
-            ctx.fillText(`R${round}`, 33, -15);
-
-            ctx.restore();
-        }
-
-        function drawLegAndBoot32(x, y, palette, isFront) {
-            ctx.fillStyle = '#090d16';
-            ctx.fillRect(x - 9, y, 18, 40);
-            ctx.fillStyle = isFront ? palette.skinMain : palette.skinDark;
-            ctx.fillRect(x - 7, y, 14, 38);
-
-            ctx.fillStyle = '#090d16';
-            ctx.fillRect(x - 9, y + 36, 27, 33);
-            ctx.fillStyle = palette.gearMain;
-            ctx.fillRect(x - 7, y + 38, 23, 28);
-            ctx.fillStyle = palette.gearLight;
-            ctx.fillRect(x - 4, y + 40, 6, 22);
-
-            ctx.fillStyle = '#f8fafc';
-            ctx.fillRect(x + 6, y + 42, 6, 3);
-            ctx.fillRect(x + 6, y + 48, 6, 3);
-            ctx.fillRect(x + 6, y + 54, 6, 3);
-            ctx.fillStyle = '#090d16';
-            ctx.fillRect(x - 8, y + 66, 30, 5);
-        }
-
-        function drawExtendedKickLeg32(isAerial, palette) {
-            ctx.save();
-            ctx.translate(10, -78);
-            ctx.rotate(isAerial ? 0.25 : -0.18);
-
-            ctx.fillStyle = '#090d16';
-            ctx.fillRect(0, -11, 56, 22);
-            ctx.fillStyle = palette.skinMain;
-            ctx.fillRect(2, -9, 52, 18);
-            ctx.fillStyle = palette.skinLight;
-            ctx.fillRect(4, -7, 46, 5);
-
-            ctx.fillStyle = '#090d16';
-            ctx.fillRect(50, -13, 38, 28);
-            ctx.fillStyle = palette.gearMain;
-            ctx.fillRect(52, -11, 34, 24);
-            ctx.fillStyle = palette.gearLight;
-            ctx.fillRect(54, -9, 28, 7);
-
-            ctx.fillStyle = '#f8fafc';
-            ctx.fillRect(58, -11, 4, 8);
-            ctx.fillRect(66, -11, 4, 8);
-            ctx.fillStyle = '#090d16';
-            ctx.fillRect(85, -13, 6, 30);
-
-            ctx.strokeStyle = isAerial ? '#e879f9' : '#38bdf8';
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.arc(48, 0, 48, -0.55, 0.55);
-            ctx.stroke();
-
-            ctx.restore();
-        }
-
-        function drawBoxer32Bit(boxer, palette) {
-            ctx.save();
-            ctx.translate(boxer.x, boxer.y);
-
-            const gloveMain = boxer.powerGloveTimer > 0 ? '#eab308' : palette.gearMain;
-            const gloveLight = boxer.powerGloveTimer > 0 ? '#fef08a' : palette.gearLight;
-
-            // Dynamic Ground Shadow
-            const jumpHeight = Math.max(0, GROUND_Y - boxer.y);
-            const shadowScale = Math.max(0.45, 1 - jumpHeight / 260);
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-            ctx.beginPath();
-            ctx.ellipse(0, jumpHeight + 5, (boxer.state === 'down' ? 62 : 46) * shadowScale, 11 * shadowScale, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            if ((boxer.powerGloveTimer > 0 || boxer.ironShieldTimer > 0) && boxer.state !== 'down') {
-                const auraCol = boxer.powerGloveTimer > 0 ? 'rgba(250, 204, 21, 0.25)' : 'rgba(56, 189, 248, 0.25)';
-                ctx.fillStyle = auraCol;
-                ctx.beginPath();
-                ctx.ellipse(0, -95, 52, 96, 0, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            if (boxer.state === 'down') {
-                ctx.rotate(-Math.PI / 2);
-                ctx.translate(18, 0);
-            }
-
-            const isKicking =
-                (boxer.state === 'punch' || boxer.state === 'windup') &&
-                boxer.currentAttack &&
-                boxer.currentAttack.isKick;
-
-            const bob =
-                boxer.state === 'down' || !boxer.onGround
-                    ? 0
-                    : Math.sin(boxer.animFrame * (boxer.state === 'walk' ? 0.34 : 0.16)) * 3.5;
-            const stride =
-                boxer.state === 'walk' && boxer.onGround ? Math.sin(boxer.animFrame * 0.34) * 9 : 0;
-
-            if (boxer.state === 'hurt' && boxer.animFrame % 4 < 2) {
-                ctx.filter = 'brightness(1.75)';
-            }
-
-            ctx.save();
-            ctx.scale(boxer.facing, 1);
-
-            drawLegAndBoot32(-22 - stride, -72, palette, false);
-
-            if (isKicking && boxer.state === 'punch') {
-                drawExtendedKickLeg32(boxer.currentAttack.type === 'jumpkick', palette);
-            } else if (!boxer.onGround) {
-                drawLegAndBoot32(14, -84, palette, true);
-            } else {
-                drawLegAndBoot32(14 + stride, -70, palette, true);
-            }
-
-            // 32-Bit Shaded Trunks
-            ctx.fillStyle = '#090d16';
-            ctx.fillRect(-31, -98 + bob, 62, 34);
-            ctx.fillStyle = palette.gearMain;
-            ctx.fillRect(-29, -96 + bob, 58, 30);
-            ctx.fillStyle = palette.gearLight;
-            ctx.fillRect(-27, -94 + bob, 10, 26);
-
-            ctx.fillStyle = '#090d16';
-            ctx.fillRect(-30, -102 + bob, 60, 10);
-            ctx.fillStyle = palette.trimColor;
-            ctx.fillRect(-28, -100 + bob, 56, 6);
-            ctx.fillStyle = '#94a3b8';
-            ctx.fillRect(-7, -101 + bob, 14, 8);
-
-            if (palette.emblem === 'star') {
-                ctx.fillStyle = '#facc15';
-                ctx.beginPath();
-                ctx.arc(-11, -80 + bob, 7.5, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = '#fef08a';
-                ctx.fillRect(-13, -82 + bob, 4, 4);
-            } else {
-                ctx.fillStyle = '#f8fafc';
-                ctx.beginPath();
-                ctx.arc(11, -81 + bob, 7.5, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = '#090d16';
-                ctx.fillRect(8, -83 + bob, 3, 3);
-                ctx.fillRect(13, -83 + bob, 3, 3);
-                ctx.fillRect(9, -77 + bob, 5, 2);
-            }
-
-            // 32-Bit Muscular Torso
-            ctx.fillStyle = '#090d16';
-            ctx.fillRect(-34, -144 + bob, 68, 46);
-            ctx.fillStyle = palette.skinMain;
-            ctx.fillRect(-32, -142 + bob, 64, 42);
-            ctx.fillStyle = palette.skinLight;
-            ctx.fillRect(-28, -140 + bob, 24, 14);
-            ctx.fillRect(-16, -124 + bob, 26, 12);
-            ctx.fillStyle = palette.skinDark;
-            ctx.fillRect(-28, -110 + bob, 56, 7);
-
-            // Head & 32-Bit Headgear
-            const headTilt = boxer.state === 'hurt' ? -0.25 : 0;
-            ctx.save();
-            ctx.translate(2, -162 + bob);
-            ctx.rotate(headTilt);
-
-            ctx.fillStyle = '#090d16';
-            ctx.beginPath();
-            ctx.arc(0, 0, 21, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = palette.skinMain;
-            ctx.beginPath();
-            ctx.arc(0, 0, 18.5, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#090d16';
-            ctx.fillRect(6, -4, 5, 4);
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(7, -3, 2, 2);
-            ctx.fillRect(5, 8, 9, 3);
-
-            ctx.fillStyle = palette.gearMain;
-            ctx.beginPath();
-            ctx.arc(-1, -2, 20, Math.PI * 0.85, Math.PI * 2.12);
-            ctx.fill();
-            ctx.fillRect(-19, -4, 8, 19);
-            ctx.fillRect(-4, -20, 10, 22);
-            ctx.fillRect(4, 9, 12, 8);
-            ctx.fillStyle = palette.gearLight;
-            ctx.fillRect(-12, -16, 14, 5);
-            ctx.fillStyle = '#f8fafc';
-            ctx.fillRect(5, -13, 8, 6);
-
-            ctx.restore();
-
-            // Arms & Boxing Gloves
-            let backGloveX = 12;
-            let backGloveY = -144 + bob;
-            let frontGloveX = 28;
-            let frontGloveY = -132 + bob;
-
-            if (boxer.state === 'guard') {
-                backGloveX = 18;
-                backGloveY = -152 + bob;
-                frontGloveX = 24;
-                frontGloveY = -146 + bob;
-            } else if (boxer.state === 'windup' && boxer.currentAttack && !boxer.currentAttack.isKick) {
-                frontGloveX = 6;
-                frontGloveY = -126 + bob;
-            } else if (boxer.state === 'punch' && boxer.currentAttack && !boxer.currentAttack.isKick) {
-                const t = boxer.currentAttack.type;
-                if (t === 'jab') {
-                    frontGloveX = 88;
-                    frontGloveY = -142 + bob;
-                } else if (t === 'cross') {
-                    frontGloveX = 96;
-                    frontGloveY = -134 + bob;
-                } else if (t === 'upper') {
-                    frontGloveX = 76;
-                    frontGloveY = -176 + bob;
-                }
-            }
-
-            ctx.strokeStyle = '#090d16';
-            ctx.lineWidth = 14;
-            ctx.beginPath();
-            ctx.moveTo(-12, -136 + bob);
-            ctx.lineTo(backGloveX, backGloveY);
-            ctx.stroke();
-            ctx.strokeStyle = palette.skinDark;
-            ctx.lineWidth = 10;
-            ctx.beginPath();
-            ctx.moveTo(-12, -136 + bob);
-            ctx.lineTo(backGloveX, backGloveY);
-            ctx.stroke();
-
-            drawGlove32(backGloveX, backGloveY, gloveMain, gloveLight, 0.9);
-
-            if (!isKicking) {
-                ctx.strokeStyle = '#090d16';
-                ctx.lineWidth = 15;
-                ctx.beginPath();
-                ctx.moveTo(14, -132 + bob);
-                ctx.lineTo(frontGloveX, frontGloveY);
-                ctx.stroke();
-                ctx.strokeStyle = palette.skinMain;
-                ctx.lineWidth = 11;
-                ctx.beginPath();
-                ctx.moveTo(14, -132 + bob);
-                ctx.lineTo(frontGloveX, frontGloveY);
-                ctx.stroke();
-
-                drawGlove32(frontGloveX, frontGloveY, gloveMain, gloveLight, 1.05);
-            }
-
-            if (boxer.state === 'guard' && boxer.onGround) {
-                ctx.strokeStyle = boxer.ironShieldTimer > 0 ? '#38bdf8' : '#7dd3fc';
-                ctx.lineWidth = boxer.ironShieldTimer > 0 ? 5 : 3;
-                ctx.beginPath();
-                ctx.arc(28, -135 + bob, 36, -0.85, 0.85);
-                ctx.stroke();
-            }
-
-            ctx.restore();
-            ctx.filter = 'none';
-            ctx.restore();
-        }
-
-        function drawGlove32(x, y, mainCol, lightCol, scale = 1) {
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.scale(scale, scale);
-
-            ctx.fillStyle = '#090d16';
-            ctx.beginPath();
-            ctx.arc(0, 0, 17, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = mainCol;
-            ctx.beginPath();
-            ctx.arc(0, 0, 14.5, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = lightCol;
-            ctx.beginPath();
-            ctx.arc(-4, -5, 6.5, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#1e293b';
-            ctx.fillRect(-13, 8, 26, 7);
-
-            ctx.restore();
-        }
-
-        function drawForegroundRopesAndEffects() {
-            const fgRopes = [368, 412];
-            fgRopes.forEach((ry) => {
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-                ctx.fillRect(0, ry + 5, W, 6);
-                ctx.fillStyle = '#0f172a';
-                ctx.fillRect(0, ry - 2, W, 9);
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(0, ry, W, 5);
-            });
-
-            if (speedLinesTimer > 0) {
-                ctx.save();
-                ctx.strokeStyle = speedLinesColor;
-                ctx.globalAlpha = Math.min(0.65, speedLinesTimer / 25);
-                ctx.lineWidth = 3;
-                for (let i = 0; i < 22; i++) {
-                    const angle = (i / 22) * Math.PI * 2;
-                    const r1 = 180 + ((i * 37) % 140);
-                    const r2 = W * 0.75;
-                    ctx.beginPath();
-                    ctx.moveTo(W / 2 + Math.cos(angle) * r1, H / 2 + Math.sin(angle) * r1);
-                    ctx.lineTo(W / 2 + Math.cos(angle) * r2, H / 2 + Math.sin(angle) * r2);
-                    ctx.stroke();
-                }
-                ctx.restore();
-            }
-
-            shockwaves.forEach((sw) => {
-                ctx.save();
-                ctx.strokeStyle = sw.color;
-                ctx.globalAlpha = Math.max(0, sw.life / sw.maxLife);
-                ctx.lineWidth = 4;
-                ctx.beginPath();
-                ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
-                ctx.stroke();
-                ctx.restore();
-            });
-
-            particles.forEach((pt) => {
-                ctx.save();
-                ctx.fillStyle = pt.color;
-                ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
-                ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
-                ctx.restore();
-            });
-
-            floatingTexts.forEach((ft) => {
-                ctx.save();
-                ctx.font = 'bold 12px "Press Start 2P", monospace';
-                ctx.textAlign = 'center';
-                ctx.globalAlpha = Math.min(1, ft.life / 16);
-                ctx.fillStyle = '#090d16';
-                ctx.fillText(ft.text, ft.x + 2, ft.y + 2);
-                ctx.fillStyle = ft.color;
-                ctx.fillText(ft.text, ft.x, ft.y);
-                ctx.restore();
-            });
-        }
-
-        function drawSegmentedHpBar(x, y, w, h, hp, maxHp, isLeftToRight) {
-            ctx.fillStyle = '#090d16';
-            ctx.fillRect(x - 3, y - 3, w + 6, h + 6);
-            ctx.strokeStyle = '#e2e8f0';
-            ctx.lineWidth = 2.5;
-            ctx.strokeRect(x - 2, y - 2, w + 4, h + 4);
-
-            const segments = 25;
-            const gap = 2;
-            const segW = (w - gap * (segments - 1)) / segments;
-            const ratio = Math.max(0, Math.min(1, hp / maxHp));
-            const activeSegs = Math.ceil(ratio * segments);
-
-            for (let i = 0; i < segments; i++) {
-                const segIndex = isLeftToRight ? i : segments - 1 - i;
-                const sx = x + i * (segW + gap);
-
-                if (segIndex < activeSegs) {
-                    if (isLeftToRight) {
-                        ctx.fillStyle = hp > 80 ? '#22c55e' : '#ef4444';
-                    } else {
-                        ctx.fillStyle = segIndex < 9 ? '#ef4444' : '#f59e0b';
-                    }
-                    ctx.fillRect(sx, y, segW, h);
-                } else {
-                    ctx.fillStyle = '#1e293b';
-                    ctx.fillRect(sx, y, segW, h);
-                }
-            }
-        }
-
-        function drawHUD32Bit() {
-            ctx.save();
-            ctx.font = 'bold 24px "Press Start 2P", monospace';
-            ctx.textAlign = 'center';
-            ctx.fillStyle = '#090d16';
-            ctx.fillText('KNOCKOUT!! RETRO BOXING', W / 2 + 3, 44);
-            ctx.fillStyle = '#facc15';
-            ctx.fillText('KNOCKOUT!! RETRO BOXING', W / 2, 41);
-
-            ctx.font = 'bold 18px "Press Start 2P", monospace';
-            ctx.textAlign = 'left';
-            ctx.fillStyle = '#090d16';
-            ctx.fillText('P1 PLAYER', 34, 78);
-            ctx.fillStyle = '#67e8f9';
-            ctx.fillText('P1 PLAYER', 32, 76);
-
-            drawSegmentedHpBar(32, 88, 285, 22, p1.hp, p1.maxHp, true);
-
-            ctx.font = 'bold 14px "Press Start 2P", monospace';
-            ctx.fillStyle = '#67e8f9';
-            ctx.fillText(`HP: ${String(p1.hp).padStart(3, '0')}`, 32, 130);
-
-            let p1Buffs = [];
-            if (p1.powerGloveTimer > 0) p1Buffs.push('GLOVE');
-            if (p1.ironShieldTimer > 0) p1Buffs.push('SHIELD');
-            if (p1Buffs.length > 0) {
-                ctx.font = 'bold 9px "Press Start 2P", monospace';
-                ctx.fillStyle = '#facc15';
-                ctx.fillText(`[${p1Buffs.join('+')}]`, 145, 128);
-            }
-
-            ctx.textAlign = 'right';
-            ctx.font = 'bold 18px "Press Start 2P", monospace';
-            ctx.fillStyle = '#090d16';
-            ctx.fillText(twoPlayerMode ? 'P2 PLAYER' : 'P2 CPU', W - 30, 78);
-            ctx.fillStyle = '#f87171';
-            ctx.fillText(twoPlayerMode ? 'P2 PLAYER' : 'P2 CPU', W - 32, 76);
-
-            drawSegmentedHpBar(W - 317, 88, 285, 22, p2.hp, p2.maxHp, false);
-
-            ctx.font = 'bold 14px "Press Start 2P", monospace';
-            ctx.fillStyle = '#fb923c';
-            ctx.fillText(`HP: ${String(p2.hp).padStart(3, '0')}`, W - 32, 130);
-
-            ctx.textAlign = 'center';
-            ctx.font = 'bold 16px "Press Start 2P", monospace';
-            ctx.fillStyle = '#ffffff';
-            ctx.fillText(`ROUND ${round}`, W / 2 - 78, 86);
-
-            ctx.font = 'bold 12px "Press Start 2P", monospace';
-            ctx.fillStyle = '#fde047';
-            ctx.fillText('TIME', W / 2 + 52, 74);
-            const totalSecs = Math.ceil(roundTimerFrames / 60);
-            const mins = Math.floor(totalSecs / 60);
-            const secs = totalSecs % 60;
-            ctx.font = 'bold 17px "Press Start 2P", monospace';
-            ctx.fillText(`${mins}:${String(secs).padStart(2, '0')}`, W / 2 + 52, 95);
-
-            ctx.font = 'bold 12px "Press Start 2P", monospace';
-            ctx.fillStyle = '#f8fafc';
-            ctx.fillText(`SCORE ${String(score).padStart(5, '0')}   HI-SCORE ${String(hiScore).padStart(5, '0')}`, W / 2, 126);
-
-            if (p1.comboCount >= 2 && gameState === STATE.FIGHT) {
-                ctx.textAlign = 'left';
-                ctx.font = 'bold 14px "Press Start 2P", monospace';
-                ctx.fillStyle = '#090d16';
-                ctx.fillText(`${p1.comboCount} HIT COMBO!`, 34, 156);
-                ctx.fillStyle = '#fde047';
-                ctx.fillText(`${p1.comboCount} HIT COMBO!`, 32, 154);
-            }
-            if (p2.comboCount >= 2 && gameState === STATE.FIGHT) {
-                ctx.textAlign = 'right';
-                ctx.font = 'bold 14px "Press Start 2P", monospace';
-                ctx.fillStyle = '#090d16';
-                ctx.fillText(`${p2.comboCount} HIT COMBO!`, W - 30, 156);
-                ctx.fillStyle = '#fb923c';
-                ctx.fillText(`${p2.comboCount} HIT COMBO!`, W - 32, 154);
-            }
-
-            ctx.textAlign = 'left';
-            ctx.font = 'bold 12px "Press Start 2P", monospace';
-            ctx.fillStyle = '#090d16';
-            ctx.fillText(`CREDITS ${String(credits).padStart(2, '0')}`, 26, H - 16);
-            ctx.fillStyle = '#e2e8f0';
-            ctx.fillText(`CREDITS ${String(credits).padStart(2, '0')}`, 24, H - 18);
-
-            const pillW = 470;
-            const pillH = 34;
-            const pillX = (W - pillW) / 2;
-            const pillY = H - 46;
-
-            ctx.fillStyle = '#0f172a';
-            ctx.strokeStyle = '#94a3b8';
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.roundRect(pillX, pillY, pillW, pillH, 10);
-            ctx.fill();
-            ctx.stroke();
-
-            const blink = Math.floor(Date.now() / 420) % 2 === 0;
-            ctx.textAlign = 'center';
-            ctx.font = 'bold 13px "Press Start 2P", monospace';
-            ctx.fillStyle = blink ? '#facc15' : '#fef08a';
-            const statusMsg = gameState === STATE.PAUSED ? '>> GAME PAUSED - PRESS START <<' : '>> PRESS START TO PAUSE <<';
-            ctx.fillText(statusMsg, W / 2, pillY + 22);
-
-            if (bannerTimer > 0 && bannerText) {
-                ctx.save();
-                ctx.font = 'bold 34px "Press Start 2P", monospace';
-                ctx.textAlign = 'center';
-                ctx.fillStyle = '#090d16';
-                ctx.fillText(bannerText, W / 2 + 4, 224);
-                ctx.fillStyle = '#fde047';
-                ctx.fillText(bannerText, W / 2, 220);
-
-                if (bannerSubText) {
-                    ctx.font = 'bold 12px "Press Start 2P", monospace';
-                    ctx.fillStyle = '#e2e8f0';
-                    ctx.fillText(bannerSubText, W / 2, 248);
-                }
-                ctx.restore();
-            }
-
-            if (gameState === STATE.TITLE) {
-                ctx.fillStyle = 'rgba(5, 10, 22, 0.72)';
-                ctx.fillRect(150, 152, W - 300, 245);
-                ctx.strokeStyle = '#38bdf8';
-                ctx.lineWidth = 3;
-                ctx.strokeRect(150, 152, W - 300, 245);
-
-                ctx.textAlign = 'center';
-                ctx.font = 'bold 20px "Press Start 2P", monospace';
-                ctx.fillStyle = '#facc15';
-                ctx.fillText('32-BIT ARCADE EDITION', W / 2, 192);
-
-                ctx.font = 'bold 11px "Press Start 2P", monospace';
-                ctx.fillStyle = '#ffffff';
-                ctx.fillText('TEKAN START / ENTER UNTUK BERTANDING', W / 2, 226);
-
-                ctx.font = '9px "Press Start 2P", monospace';
-                ctx.fillStyle = '#7dd3fc';
-                ctx.fillText('[A/D] GERAK • [W] LOMPAT • [S] BLOCK', W / 2, 260);
-                ctx.fillStyle = '#fde047';
-                ctx.fillText('[J] JAB • [K] HOOK • [L] UPPER • [I] KICK', W / 2, 286);
-                ctx.fillStyle = '#e879f9';
-                ctx.fillText('COMBO: JAB→HOOK→KICK & LOMPAT+KICK!', W / 2, 314);
-                ctx.fillStyle = '#4ade80';
-                ctx.fillText('250 HP DURABILITY • ITEM COACH • GETAR HP', W / 2, 342);
-            } else if (gameState === STATE.PAUSED) {
-                ctx.fillStyle = 'rgba(5, 10, 22, 0.75)';
-                ctx.fillRect(210, 175, W - 420, 175);
-                ctx.strokeStyle = '#facc15';
-                ctx.lineWidth = 3;
-                ctx.strokeRect(210, 175, W - 420, 175);
-
-                ctx.textAlign = 'center';
-                ctx.font = 'bold 24px "Press Start 2P", monospace';
-                ctx.fillStyle = '#facc15';
-                ctx.fillText('PAUSED', W / 2, 242);
-
-                ctx.font = 'bold 11px "Press Start 2P", monospace';
-                ctx.fillStyle = '#ffffff';
-                ctx.fillText('TEKAN START / ENTER UNTUK LANJUT', W / 2, 285);
-            } else if (gameState === STATE.GAME_OVER) {
-                ctx.fillStyle = 'rgba(5, 10, 22, 0.80)';
-                ctx.fillRect(160, 165, W - 320, 210);
-                ctx.strokeStyle = '#f43f5e';
-                ctx.lineWidth = 3;
-                ctx.strokeRect(160, 165, W - 320, 210);
-
-                ctx.textAlign = 'center';
-                ctx.font = 'bold 26px "Press Start 2P", monospace';
-                ctx.fillStyle = '#f43f5e';
-                ctx.fillText('GAME OVER', W / 2, 218);
-
-                ctx.font = 'bold 14px "Press Start 2P", monospace';
-                ctx.fillStyle = '#fde047';
-                ctx.fillText(matchWinnerText, W / 2, 256);
-
-                ctx.font = 'bold 11px "Press Start 2P", monospace';
-                ctx.fillStyle = '#67e8f9';
-                ctx.fillText(`FINAL SCORE: ${score}`, W / 2, 290);
-
-                ctx.font = 'bold 10px "Press Start 2P", monospace';
-                ctx.fillStyle = '#ffffff';
-                ctx.fillText('TEKAN START / ENTER UNTUK MAIN LAGI', W / 2, 330);
-            }
-
-            ctx.restore();
-        }
-
-        function renderScene() {
-            ctx.save();
-
-            const shakeX = screenShake > 0 ? (Math.random() - 0.5) * screenShake * 2 : 0;
-            const shakeY = screenShake > 0 ? (Math.random() - 0.5) * screenShake * 2 : 0;
-
-            ctx.translate(W / 2 + shakeX, H / 2 + shakeY);
-            ctx.scale(cameraZoom, cameraZoom);
-            ctx.translate(-W / 2, -H / 2);
-
-            drawArena32Bit();
-            drawCoachesAndPhotographers();
-            drawReferee32Bit();
-            drawRingItems();
-            drawRingGirl32Bit();
-
-            if (p1.y <= p2.y) {
-                drawBoxer32Bit(p1, P1_PALETTE);
-                drawBoxer32Bit(p2, P2_PALETTE);
-            } else {
-                drawBoxer32Bit(p2, P2_PALETTE);
-                drawBoxer32Bit(p1, P1_PALETTE);
-            }
-
-            drawForegroundRopesAndEffects();
-            drawHUD32Bit();
-
-            ctx.restore();
-        }
+        });
+
+        swapHandsBtn.addEventListener('click', () => {
+            controlConfig.swapHands = !controlConfig.swapHands;
+            saveControlConfig();
+            applyControlVisuals();
+            syncSettingsModalUI();
+        });
+
+        document.getElementById('resetControlsBtn').addEventListener('click', () => {
+            controlConfig = cloneDefaults();
+            saveControlConfig();
+            applyControlVisuals();
+            syncSettingsModalUI();
+        });
 
         function mainLoop() {
             updateWorld();
@@ -2430,6 +3656,7 @@
         }
 
         window.onload = function () {
+            applyControlVisuals();
             renderScene();
             requestAnimationFrame(mainLoop);
         };
