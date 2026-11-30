@@ -1,1735 +1,2439 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LayananWarga — Portal Layanan Publik & Saling Bantu Komunitas</title>
-  <!-- Tailwind CSS -->
-  <title>dyzzz</title>
-  <script src="https://cdn.tailwindcss.com"></?script>
-  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Plus Jakarta Sans', 'sans-serif'],
-          },
-          colors: {
-            civic: {
-              50: '#f0f9ff',
-              100: '#e0f2fe',
-              500: '#0284c7',
-              600: '#0369a1',
-              700: '#0c4a6e',
-              800: '#082f49',
-            },
-            emeraldCivic: {
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              500: '#10b981',
-              600: '#059669',
-              700: '#047857',
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>KNOCKOUT!! RETRO BOXING 32-BIT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100dvh;
+            background: radial-gradient(circle at top, #16213e 0%, #070a13 100%);
+            color: #fff;
+            font-family: 'Press Start 2P', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+
+        /* 32-Bit Arcade Cabinet CRT Monitor Frame */
+        .arcade-cabinet {
+            background: linear-gradient(160deg, #1e2d4f 0%, #0f172a 60%, #090e1a 100%);
+            border: 5px solid #334a7c;
+            border-radius: 26px;
+            padding: 12px;
+            box-shadow:
+                0 24px 60px rgba(0, 0, 0, 0.9),
+                inset 0 2px 8px rgba(255, 255, 255, 0.18),
+                inset 0 -6px 14px rgba(0, 0, 0, 0.8);
+            width: 98vw;
+            max-width: 1020px;
+            position: relative;
+        }
+
+        .screen-bezel {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: 24px / 18px;
+            overflow: hidden;
+            border: 5px solid #050810;
+            background: #000;
+            box-shadow:
+                inset 0 0 40px rgba(0, 0, 0, 0.95),
+                0 0 22px rgba(56, 189, 248, 0.2);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Subtle 32-Bit Scanlines & Glass Glare */
+        .crt-glass {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background:
+                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.14) 50%),
+                radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.45) 100%);
+            background-size: 100% 3px, 100% 100%;
+            border-radius: 20px / 14px;
+        }
+
+        /* Arcade Tactile Buttons */
+        .pad-btn {
+            font-family: 'Press Start 2P', monospace;
+            border-bottom: 4px solid rgba(0, 0, 0, 0.6);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+            transition: transform 0.05s ease, filter 0.08s ease;
+            touch-action: manipulation;
+        }
+        .pad-btn:active, .pad-btn.active {
+            transform: translateY(3px);
+            border-bottom-width: 1px;
+            filter: brightness(1.3);
+        }
+
+        @media (max-width: 640px) {
+            .arcade-cabinet {
+                padding: 6px;
+                border-radius: 16px;
+                border-width: 3px;
+                width: 99vw;
             }
-          }
+            .screen-bezel {
+                border-radius: 12px;
+                border-width: 3px;
+            }
         }
-      }
-    }
-  </script>
-  <style>
-    /* Custom scrollbar & smooth transitions */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #f1f5f9;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
-    }
-    .tab-fade {
-      animation: fadeIn 0.25s ease-out forwards;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  </style>
+    </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="py-2 px-1 sm:px-3">
 
-  <!-- Top Emergency Quick Ribbon -->
-  <div class="bg-gradient-to-r from-civic-800 via-civic-700 to-emeraldCivic-700 text-white text-xs sm:text-sm py-2 px-4 shadow-sm">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <span class="inline-flex h-2 w-2 rounded-full bg-emerald-400 animate-ping"></span>
-        <span class="font-medium tracking-wide">Layanan Siaga 24 Jam — Wilayah Aktif: <strong id="activeRegionBadge" class="underline decoration-emerald-300 cursor-pointer" onclick="openRegionModal()">Situbondo & Sekitarnya</strong></span>
-      </div>
-      <div class="flex items-center gap-3">
-        <button onclick="switchTab('darurat')" class="bg-rose-600 hover:bg-rose-500 text-white font-semibold px-2.5 py-1 rounded-full text-xs flex items-center gap-1 transition shadow-sm">
-          <i data-lucide="phone-call" class="w-3.5 h-3.5"></i> SOS / Panggilan Darurat
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Main Header & Navigation -->
-  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex justify-between items-center h-16">
-        <!-- Brand Logo -->
-        <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('beranda')">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-civic-600 to-emeraldCivic-500 flex items-center justify-center text-white shadow-md shadow-civic-500/20">
-            <i data-lucide="shield-check" class="w-6 h-6"></i>
-          </div>
-          <div>
-            <h1 class="font-display font-extrabold text-xl tracking-tight text-slate-900 leading-none">
-              Layanan<span class="text-civic-600">Warga</span>
-            </h1>
-            <p class="text-[11px] text-slate-500 font-medium mt-0.5">Sinergi Publik & Saling Bantu</p>
-          </div>
+    <!-- 32-BIT ARCADE MONITOR -->
+    <div class="arcade-cabinet">
+        <div class="screen-bezel">
+            <canvas id="gameCanvas" width="960" height="540"></canvas>
+            <div class="crt-glass"></div>
         </div>
 
-        <!-- Desktop Navigation Tabs -->
-        <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/70">
-          <button data-tab="beranda" onclick="switchTab('beranda')" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2 bg-white text-civic-700 shadow-sm">
-            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Beranda
-          </button>
-          <button data-tab="lapor" onclick="switchTab('lapor')" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition flex items-center gap-2">
-            <i data-lucide="megaphone" class="w-4 h-4"></i> Lapor Fasilitas
-          </button>
-          <button data-tab="darurat" onclick="switchTab('darurat')" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition flex items-center gap-2">
-            <i data-lucide="siren" class="w-4 h-4 text-rose-500"></i> Darurat & Lokasi
-          </button>
-          <button data-tab="bantu" onclick="switchTab('bantu')" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition flex items-center gap-2">
-            <i data-lucide="heart-handshake" class="w-4 h-4 text-emeraldCivic-600"></i> Saling Bantu
-          </button>
-          <button data-tab="utilitas" onclick="switchTab('utilitas')" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition flex items-center gap-2">
-            <i data-lucide="calculator" class="w-4 h-4 text-amber-500"></i> Utilitas & Tagihan
-          </button>
-        </nav>
-
-        <!-- Quick Action Button -->
-        <div class="flex items-center gap-2">
-          <button onclick="switchTab('lapor'); setTimeout(() => document.getElementById('reportTitle').focus(), 150)" class="bg-civic-600 hover:bg-civic-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
-            <i data-lucide="plus-circle" class="w-4 h-4"></i>
-            <span class="hidden sm:inline">Buat Laporan</span>
-            <span class="sm:hidden">Lapor</span>
-          </button>
+        <!-- Hardware Status & Quick Toggle Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-2 sm:px-4 pt-2 text-[8px] sm:text-[10px] text-slate-300">
+            <div class="flex items-center gap-2">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+                <span class="tracking-wider text-cyan-300">NEO-ARCADE 32-BIT SYSTEM</span>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-4">
+                <button id="bgmBtn" class="bg-slate-800/90 hover:bg-slate-700 border border-slate-600 px-2 py-1 rounded text-yellow-300 cursor-pointer">🎵 BGM: ON</button>
+                <button id="sfxBtn" class="bg-slate-800/90 hover:bg-slate-700 border border-slate-600 px-2 py-1 rounded text-emerald-300 cursor-pointer">🔊 SFX: ON</button>
+                <button id="vibeBtn" class="bg-slate-800/90 hover:bg-slate-700 border border-slate-600 px-2 py-1 rounded text-pink-300 cursor-pointer">📳 GETAR: ON</button>
+                <button id="modeBtn" class="bg-indigo-900/90 hover:bg-indigo-800 border border-indigo-500 px-2 py-1 rounded text-cyan-200 cursor-pointer">1P VS CPU</button>
+            </div>
         </div>
-      </div>
     </div>
 
-    <!-- Mobile Bottom-Style Scrollable Nav Bar -->
-    <div class="md:hidden border-t border-slate-100 bg-white px-2 py-1.5 overflow-x-auto flex items-center gap-1.5 no-scrollbar">
-      <button data-tab="beranda" onclick="switchTab('beranda')" class="nav-btn-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-civic-50 text-civic-700 flex items-center gap-1.5">
-        <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Beranda
-      </button>
-      <button data-tab="lapor" onclick="switchTab('lapor')" class="nav-btn-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 flex items-center gap-1.5">
-        <i data-lucide="megaphone" class="w-3.5 h-3.5"></i> Lapor
-      </button>
-      <button data-tab="darurat" onclick="switchTab('darurat')" class="nav-btn-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 flex items-center gap-1.5">
-        <i data-lucide="siren" class="w-3.5 h-3.5 text-rose-500"></i> Darurat
-      </button>
-      <button data-tab="bantu" onclick="switchTab('bantu')" class="nav-btn-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 flex items-center gap-1.5">
-        <i data-lucide="heart-handshake" class="w-3.5 h-3.5 text-emeraldCivic-600"></i> Saling Bantu
-      </button>
-      <button data-tab="utilitas" onclick="switchTab('utilitas')" class="nav-btn-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 flex items-center gap-1.5">
-        <i data-lucide="calculator" class="w-3.5 h-3.5 text-amber-500"></i> Utilitas
-      </button>
-    </div>
-  </header>
-
-  <!-- Main Content Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-
-    <!-- ========================================== -->
-    <!-- TAB 1: BERANDA & DASBOR STATISTIK KOMUNITAS -->
-    <!-- ========================================== -->
-    <section id="tab-beranda" class="tab-content tab-fade space-y-8">
-      <!-- Hero Banner -->
-      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-civic-800 via-civic-700 to-emeraldCivic-700 text-white p-6 sm:p-10 shadow-xl">
-        <div class="relative z-10 max-w-2xl space-y-4">
-          <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/20 px-3 py-1 rounded-full text-xs font-medium text-emerald-200">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Platform Gotong Royong & Layanan Warga Digital
-          </div>
-          <h2 class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-            Satu Pintu untuk Kepedulian & Solusi Lingkungan Kita
-          </h2>
-          <p class="text-civic-100 text-sm sm:text-base leading-relaxed">
-            Laporkan kerusakan fasilitas umum, akses nomor darurat dalam hitungan detik, saling bantu kebutuhan medis & sosial antarwarga, serta kelola tagihan rumah tangga Anda.
-          </p>
-          <div class="pt-2 flex flex-wrap gap-3">
-            <button onclick="switchTab('lapor')" class="bg-white text-civic-800 hover:bg-civic-50 font-bold px-5 py-3 rounded-xl text-sm shadow-md transition flex items-center gap-2">
-              <i data-lucide="megaphone" class="w-4 h-4 text-civic-600"></i> Laporkan Masalah Lingkungan
-            </button>
-            <button onclick="switchTab('bantu')" class="bg-emeraldCivic-500 hover:bg-emeraldCivic-400 text-white font-bold px-5 py-3 rounded-xl text-sm shadow-md transition flex items-center gap-2">
-              <i data-lucide="heart-handshake" class="w-4 h-4"></i> Papan Saling Bantu
-            </button>
-          </div>
-        </div>
-        <!-- Decorative SVG Circles -->
-        <div class="hidden lg:block absolute -right-12 -bottom-16 w-80 h-80 rounded-full bg-emeraldCivic-400/20 blur-2xl pointer-events-none"></div>
-        <div class="hidden lg:flex absolute right-10 top-1/2 -translate-y-1/2 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 w-72 flex-col gap-3">
-          <div class="flex items-center justify-between text-xs text-civic-100">
-            <span>Indeks Respons Warga</span>
-            <span class="bg-emerald-400/20 text-emerald-200 px-2 py-0.5 rounded-full font-semibold">+18% Minggu Ini</span>
-          </div>
-          <div class="text-3xl font-display font-extrabold">94.2%</div>
-          <p class="text-xs text-civic-100/90">Laporan terverifikasi ditindaklanjuti bersama perangkat desa, kelurahan & relawan.</p>
-          <div class="w-full bg-white/20 h-2 rounded-full overflow-hidden">
-            <div class="bg-emerald-400 h-full rounded-full" style="width: 94%"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Statistik Komunitas (Live Cards) -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-start justify-between">
-          <div>
-            <p class="text-xs font-medium text-slate-500">Total Laporan Warga</p>
-            <p id="statTotalReports" class="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 mt-1">0</p>
-            <span class="inline-flex items-center gap-1 text-[11px] font-medium text-civic-600 mt-1">
-              <i data-lucide="trending-up" class="w-3 h-3"></i> Aktif dipantau
-            </span>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-civic-50 text-civic-600 flex items-center justify-center">
-            <i data-lucide="file-check-2" class="w-5 h-5"></i>
-          </div>
-        </div>
-
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-start justify-between">
-          <div>
-            <p class="text-xs font-medium text-slate-500">Masalah Terselesaikan</p>
-            <p id="statResolvedReports" class="text-2xl sm:text-3xl font-display font-extrabold text-emeraldCivic-600 mt-1">0</p>
-            <span class="inline-flex items-center gap-1 text-[11px] font-medium text-emeraldCivic-600 mt-1">
-              <i data-lucide="check-circle-2" class="w-3 h-3"></i> Fasilitas pulih
-            </span>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-emeraldCivic-50 text-emeraldCivic-600 flex items-center justify-center">
-            <i data-lucide="wrench" class="w-5 h-5"></i>
-          </div>
-        </div>
-
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-start justify-between">
-          <div>
-            <p class="text-xs font-medium text-slate-500">Aksi Saling Bantu</p>
-            <p id="statMutualAid" class="text-2xl sm:text-3xl font-display font-extrabold text-amber-600 mt-1">0</p>
-            <span class="inline-flex items-center gap-1 text-[11px] font-medium text-amber-600 mt-1">
-              <i data-lucide="heart" class="w-3 h-3"></i> Donasi & pinjam alat
-            </span>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-            <i data-lucide="hand-heart" class="w-5 h-5"></i>
-          </div>
-        </div>
-
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-start justify-between">
-          <div>
-            <p class="text-xs font-medium text-slate-500">Dukungan (Upvote)</p>
-            <p id="statTotalUpvotes" class="text-2xl sm:text-3xl font-display font-extrabold text-indigo-600 mt-1">0</p>
-            <span class="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-600 mt-1">
-              <i data-lucide="thumbs-up" class="w-3 h-3"></i> Suara prioritas
-            </span>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-            <i data-lucide="users" class="w-5 h-5"></i>
-          </div>
-        </div>
-      </div>
-
-      <!-- Visualisasi Distribusi Kategori & Sorotan Terkini -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Grafik Distribusi Masalah -->
-        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <h3 class="font-display font-bold text-base text-slate-900">Sebaran Laporan per Kategori</h3>
-              <span class="text-xs text-slate-400">Real-time</span>
-            </div>
-            <div id="categoryChartContainer" class="space-y-3.5">
-              <!-- Diisi via JS -->
-            </div>
-          </div>
-          <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-            <span>Prioritas tertinggi mendapat atensi lebih cepat</span>
-            <button onclick="switchTab('lapor')" class="text-civic-600 font-semibold hover:underline">Lihat Semua →</button>
-          </div>
-        </div>
-
-        <!-- Sorotan Laporan & Bantuan Mendesak -->
-        <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h3 class="font-display font-bold text-base text-slate-900">Aktivitas Warga Terbaru</h3>
-              <p class="text-xs text-slate-500">Laporan prioritas dan kebutuhan bantuan mendesak di sekitar Anda</p>
-            </div>
-            <button onclick="switchTab('bantu')" class="text-xs font-semibold text-emeraldCivic-600 bg-emeraldCivic-50 hover:bg-emeraldCivic-100 px-3 py-1.5 rounded-lg transition">
-              Bantu Warga
-            </button>
-          </div>
-          <div id="dashboardRecentFeed" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            <!-- Diisi via JS -->
-          </div>
-        </div>
-      </div>
-
-      <!-- Pintasan 4 Fitur Utama -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div onclick="switchTab('lapor')" class="group cursor-pointer bg-white hover:bg-civic-50/50 border border-slate-200 hover:border-civic-300 p-5 rounded-2xl transition shadow-sm">
-          <div class="w-11 h-11 rounded-xl bg-civic-100 text-civic-700 flex items-center justify-center mb-3 group-hover:scale-105 transition">
-            <i data-lucide="construction" class="w-6 h-6"></i>
-          </div>
-          <h4 class="font-display font-bold text-slate-900 text-sm">1. Lapor Fasilitas Umum</h4>
-          <p class="text-xs text-slate-500 mt-1 leading-relaxed">Jalan berlubang, PJU mati, atau sampah menumpuk. Dukung laporan agar cepat ditangani.</p>
-        </div>
-
-        <div onclick="switchTab('darurat')" class="group cursor-pointer bg-white hover:bg-rose-50/40 border border-slate-200 hover:border-rose-300 p-5 rounded-2xl transition shadow-sm">
-          <div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center mb-3 group-hover:scale-105 transition">
-            <i data-lucide="phone-forwarded" class="w-6 h-6"></i>
-          </div>
-          <h4 class="font-display font-bold text-slate-900 text-sm">2. Panggilan Darurat 1-Klik</h4>
-          <p class="text-xs text-slate-500 mt-1 leading-relaxed">Ambulans, Damkar, Polisi, PLN, PDAM, serta pencarian Puskesmas & Apotek 24 Jam.</p>
-        </div>
-
-        <div onclick="switchTab('bantu')" class="group cursor-pointer bg-white hover:bg-emeraldCivic-50/50 border border-slate-200 hover:border-emeraldCivic-300 p-5 rounded-2xl transition shadow-sm">
-          <div class="w-11 h-11 rounded-xl bg-emeraldCivic-100 text-emeraldCivic-700 flex items-center justify-center mb-3 group-hover:scale-105 transition">
-            <i data-lucide="heart-handshake" class="w-6 h-6"></i>
-          </div>
-          <h4 class="font-display font-bold text-slate-900 text-sm">3. Papan Saling Bantu</h4>
-          <p class="text-xs text-slate-500 mt-1 leading-relaxed">Cari atau tawarkan donor darah, pinjam tabung oksigen/kursi roda, dan berbagi pangan.</p>
-        </div>
-
-        <div onclick="switchTab('utilitas')" class="group cursor-pointer bg-white hover:bg-amber-50/40 border border-slate-200 hover:border-amber-300 p-5 rounded-2xl transition shadow-sm">
-          <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mb-3 group-hover:scale-105 transition">
-            <i data-lucide="zap" class="w-6 h-6"></i>
-          </div>
-          <h4 class="font-display font-bold text-slate-900 text-sm">4. Kalkulator & Pengingat</h4>
-          <p class="text-xs text-slate-500 mt-1 leading-relaxed">Hitung estimasi pemakaian listrik PLN & simpan pengingat jadwal bayar tagihan bulanan.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================== -->
-    <!-- TAB 2: LAPOR MASALAH FASILITAS UMUM        -->
-    <!-- ========================================== -->
-    <section id="tab-lapor" class="tab-content hidden tab-fade space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 class="font-display text-2xl font-extrabold text-slate-900">Lapor Masalah Fasilitas Umum</h2>
-          <p class="text-sm text-slate-500">Sampaikan keluhan infrastruktur & kebersihan lingkungan agar segera mendapat perhatian bersama.</p>
-        </div>
-        <div class="flex items-center gap-2 text-xs bg-civic-50 text-civic-700 px-3.5 py-2 rounded-xl border border-civic-200">
-          <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
-          <span>Klik tombol <strong>Dukung (Upvote)</strong> pada masalah yang Anda temui juga!</span>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Form Buat Laporan Baru -->
-        <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <h3 class="font-display font-bold text-lg text-slate-900 mb-4 flex items-center gap-2">
-            <i data-lucide="file-plus-2" class="w-5 h-5 text-civic-600"></i> Formulir Laporan Baru
-          </h3>
-          <form id="civicReportForm" class="space-y-4">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Masalah *</label>
-              <input type="text" id="reportTitle" required placeholder="Contoh: Jalan berlubang cukup dalam di depan pasar" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-civic-500 focus:border-civic-500" />
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori *</label>
-                <select id="reportCategory" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-civic-500">
-                  <option value="Jalan & Jembatan">Jalan & Jembatan</option>
-                  <option value="Lampu Jalan (PJU)">Lampu Jalan (PJU)</option>
-                  <option value="Sampah & Kebersihan">Sampah & Kebersihan</option>
-                  <option value="Saluran Air / Banjir">Saluran Air / Banjir</option>
-                  <option value="Fasilitas Taman / Umum">Fasilitas Taman / Umum</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Tingkat Urgensi *</label>
-                <select id="reportUrgency" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-civic-500">
-                  <option value="Tinggi">Tinggi (Membahayakan)</option>
-                  <option value="Sedang" selected>Sedang (Perlu Segera)</option>
-                  <option value="Rendah">Rendah (Perawatan)</option>
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Lokasi / Alamat Detail *</label>
-              <div class="relative">
-                <input type="text" id="reportLocation" required placeholder="Contoh: Jl. PB Sudirman, Patokan Situbondo" class="w-full rounded-xl border border-slate-300 pl-9 pr-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-civic-500" />
-                <i data-lucide="map-pin" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
-              </div>
-              <div class="flex flex-wrap gap-1.5 mt-1.5">
-                <button type="button" onclick="fillLocationSample('Jl. Ahmad Yani, Dawuhan, Situbondo')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-0.5 rounded-md transition">+ Dawuhan</button>
-                <button type="button" onclick="fillLocationSample('Jl. Raya Panarukan, Situbondo')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-0.5 rounded-md transition">+ Panarukan</button>
-                <button type="button" onclick="fillLocationSample('Alun-Alun Besuki, Situbondo')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-0.5 rounded-md transition">+ Besuki</button>
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Kondisi *</label>
-              <textarea id="reportDescription" rows="3" required placeholder="Jelaskan detail kondisi di lapangan agar petugas atau warga mudah mengenali..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-civic-500"></textarea>
-            </div>
-
-            <!-- Simulasi Unggah Foto -->
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Lampirkan Foto Bukti (Opsional)</label>
-              <label for="reportPhotoInput" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-civic-500 rounded-xl p-4 cursor-pointer bg-slate-50/60 hover:bg-civic-50/30 transition">
-                <i data-lucide="camera" class="w-6 h-6 text-slate-400 mb-1"></i>
-                <span id="photoFileName" class="text-xs text-slate-600 font-medium">Klik untuk pilih foto dokumentasi</span>
-                <span class="text-[10px] text-slate-400 mt-0.5">Mendukung JPG, PNG (Simulasi pratinjau instan)</span>
-                <input type="file" id="reportPhotoInput" accept="image/*" class="hidden" onchange="handlePhotoPreview(event)" />
-              </label>
-              <div id="photoPreviewBox" class="hidden mt-2 relative rounded-xl overflow-hidden border border-slate-200 h-32 bg-slate-100">
-                <img id="photoPreviewImg" src="" alt="Pratinjau Foto" class="w-full h-full object-cover" />
-                <button type="button" onclick="clearPhotoPreview()" class="absolute top-2 right-2 bg-slate-900/70 text-white p-1 rounded-lg hover:bg-slate-900">
-                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                </button>
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Pelapor (Bisa Inisial)</label>
-              <input type="text" id="reportAuthor" placeholder="Contoh: Budi Santoso / Warga RT 02" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-civic-500" />
-            </div>
-
-            <button type="submit" class="w-full bg-gradient-to-r from-civic-600 to-emeraldCivic-600 hover:from-civic-700 hover:to-emeraldCivic-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2">
-              <i data-lucide="send" class="w-4 h-4"></i> Kirim Laporan Warga
-            </button>
-          </form>
-        </div>
-
-        <!-- Daftar Laporan Warga Terkini -->
-        <div class="lg:col-span-7 space-y-4">
-          <!-- Filter & Search Bar -->
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3 justify-between">
-            <div class="relative flex-1">
-              <input type="text" id="searchReportInput" oninput="renderReports()" placeholder="Cari laporan atau lokasi..." class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-civic-500" />
-              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-            </div>
-            <div class="flex gap-2">
-              <select id="filterReportStatus" onchange="renderReports()" class="text-xs font-medium rounded-xl border border-slate-200 px-3 py-2 bg-slate-50 focus:outline-none">
-                <option value="Semua">Semua Status</option>
-                <option value="Menunggu">Menunggu</option>
-                <option value="Diproses">Diproses</option>
-                <option value="Selesai">Selesai</option>
-              </select>
-              <select id="sortReportSelect" onchange="renderReports()" class="text-xs font-medium rounded-xl border border-slate-200 px-3 py-2 bg-slate-50 focus:outline-none">
-                <option value="upvotes">Terbanyak Didukung</option>
-                <option value="newest">Terbaru</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Feed Container -->
-          <div id="reportsListContainer" class="space-y-4">
-            <!-- Diisi via JS -->
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================== -->
-    <!-- TAB 3: DIREKTORI NOMOR DARURAT & LAYANAN    -->
-    <!-- ========================================== -->
-    <section id="tab-darurat" class="tab-content hidden tab-fade space-y-6">
-      <div class="bg-rose-50 border border-rose-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-start gap-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-rose-500/20">
-            <i data-lucide="siren" class="w-6 h-6"></i>
-          </div>
-          <div>
-            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-rose-950">Panggilan Darurat & Layanan Penting</h2>
-            <p class="text-xs sm:text-sm text-rose-800 mt-0.5">Akses cepat 1-klik untuk kondisi gawat darurat medis, kebakaran, keamanan, dan gangguan utilitas.</p>
-          </div>
-        </div>
-        <button onclick="triggerEmergencyCall('Layanan Darurat Nasional', '112')" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-5 py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2 shrink-0">
-          <i data-lucide="phone-call" class="w-4 h-4"></i> Panggil 112 (Bebas Pulsa)
-        </button>
-      </div>
-
-      <!-- Grid Kartu Nomor Darurat -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="emergencyCardsGrid">
-        <!-- Diisi via JS -->
-      </div>
-
-      <!-- Pencarian Fasilitas Kesehatan & Layanan Terdekat -->
-      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h3 class="font-display font-bold text-lg text-slate-900 flex items-center gap-2">
-              <i data-lucide="map-pinned" class="w-5 h-5 text-civic-600"></i> Direktori Fasilitas Publik & Kesehatan Terdekat
-            </h3>
-            <p class="text-xs text-slate-500">Temukan Puskesmas, Rumah Sakit, Polsek, dan Apotek Siaga 24 Jam</p>
-          </div>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <div class="relative">
-              <input type="text" id="searchFacilityInput" oninput="renderFacilities()" placeholder="Cari RS, Puskesmas, Apotek..." class="w-full sm:w-64 pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-civic-500" />
-              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-            </div>
-            <select id="filterFacilityType" onchange="renderFacilities()" class="text-xs font-semibold rounded-xl border border-slate-200 px-3 py-2 bg-slate-50">
-              <option value="Semua">Semua Layanan</option>
-              <option value="Rumah Sakit">Rumah Sakit</option>
-              <option value="Puskesmas">Puskesmas</option>
-              <option value="Apotek 24 Jam">Apotek 24 Jam</option>
-              <option value="Kantor Polisi">Kantor Polisi</option>
-            </select>
-          </div>
-        </div>
-
-        <div id="facilitiesListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Diisi via JS -->
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================== -->
-    <!-- TAB 4: PAPAN SALING BANTU & BERBAGI         -->
-    <!-- ========================================== -->
-    <section id="tab-bantu" class="tab-content hidden tab-fade space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 class="font-display text-2xl font-extrabold text-slate-900">Papan Saling Bantu & Berbagi Warga</h2>
-          <p class="text-sm text-slate-500">Wadah solidaritas warga untuk donor darah, pinjam alat kesehatan, berbagi makanan, dan bantuan sukarela.</p>
-        </div>
-        <button onclick="openMutualAidModal()" class="bg-emeraldCivic-600 hover:bg-emeraldCivic-700 text-white font-bold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2 self-start sm:self-auto text-sm">
-          <i data-lucide="plus" class="w-4 h-4"></i> Posting Bantuan / Kebutuhan
-        </button>
-      </div>
-
-      <!-- Sub-Tab Switcher & Filter Kategori -->
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="inline-flex bg-slate-100 p-1 rounded-xl self-start">
-          <button id="aidTabAll" onclick="setAidTypeFilter('Semua')" class="aid-type-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">
-            Semua (<span id="countAidAll">0</span>)
-          </button>
-          <button id="aidTabNeed" onclick="setAidTypeFilter('Butuh Bantuan')" class="aid-type-btn px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-rose-500"></span> Butuh Bantuan (<span id="countAidNeed">0</span>)
-          </button>
-          <button id="aidTabOffer" onclick="setAidTypeFilter('Tawarkan Bantuan')" class="aid-type-btn px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emeraldCivic-500"></span> Tawarkan Bantuan (<span id="countAidOffer">0</span>)
-          </button>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs text-slate-500 font-medium">Kategori:</span>
-          <select id="filterAidCategory" onchange="renderMutualAid()" class="text-xs font-semibold rounded-xl border border-slate-200 px-3 py-2 bg-slate-50 focus:outline-none">
-            <option value="Semua">Semua Kategori</option>
-            <option value="Donor Darah">Donor Darah</option>
-            <option value="Pinjam Alat Medis">Pinjam Alat Medis</option>
-            <option value="Berbagi Makanan / Sembako">Berbagi Makanan / Sembako</option>
-            <option value="Jasa Sukarela / Tenaga">Jasa Sukarela / Tenaga</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Grid Kartu Saling Bantu -->
-      <div id="mutualAidGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        <!-- Diisi via JS -->
-      </div>
-    </section>
-
-    <!-- ========================================== -->
-    <!-- TAB 5: KALKULATOR & CEK LAYANAN HARIAN     -->
-    <!-- ========================================== -->
-    <section id="tab-utilitas" class="tab-content hidden tab-fade space-y-6">
-      <div>
-        <h2 class="font-display text-2xl font-extrabold text-slate-900">Kalkulator & Pengingat Layanan Harian</h2>
-        <p class="text-sm text-slate-500">Alat bantu praktis untuk memperkirakan biaya listrik rumah tangga dan mencatat jadwal tagihan rutin agar tidak terkena denda.</p>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Kalkulator Estimasi Listrik PLN -->
-        <div class="lg:col-span-6 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
-              <i data-lucide="zap" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <h3 class="font-display font-bold text-lg text-slate-900">Kalkulator Estimasi Listrik (PLN)</h3>
-              <p class="text-xs text-slate-500">Hitung perkiraan biaya pemakaian alat elektronik harian & bulanan</p>
-            </div>
-          </div>
-
-          <div class="space-y-4">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Golongan Daya Listrik Rumah</label>
-              <select id="plnTariff" onchange="calculateElectricity()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
-                <option value="415">450 VA Subsidi (Rp 415 / kWh)</option>
-                <option value="605">900 VA Subsidi (Rp 605 / kWh)</option>
-                <option value="1352">900 VA Non-Subsidi / RTM (Rp 1.352 / kWh)</option>
-                <option value="1444.70" selected>1.300 VA – 2.200 VA (Rp 1.444,70 / kWh)</option>
-                <option value="1699.53">3.500 VA ke atas (Rp 1.699,53 / kWh)</option>
-              </select>
-            </div>
-
-            <!-- Daftar Peralatan Rumah Tangga Interaktif -->
-            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-700">Daftar Peralatan Aktif</span>
-                <button type="button" onclick="addApplianceRow()" class="text-xs font-semibold text-civic-600 hover:text-civic-700 flex items-center gap-1">
-                  <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Tambah Alat
-                </button>
-              </div>
-              <div id="applianceList" class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
-                <!-- Baris alat diisi via JS -->
-              </div>
-            </div>
-
-            <!-- Hasil Kalkulasi -->
-            <div class="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-4 grid grid-cols-3 gap-3 text-center">
-              <div>
-                <p class="text-[11px] font-medium text-amber-800">Konsumsi / Hari</p>
-                <p id="elecDailyKwh" class="font-display font-extrabold text-base sm:text-lg text-slate-900 mt-0.5">0 kWh</p>
-              </div>
-              <div class="border-x border-amber-200/80">
-                <p class="text-[11px] font-medium text-amber-800">Biaya / Hari</p>
-                <p id="elecDailyCost" class="font-display font-extrabold text-base sm:text-lg text-amber-700 mt-0.5">Rp 0</p>
-              </div>
-              <div>
-                <p class="text-[11px] font-medium text-amber-800">Estimasi / Bulan (30h)</p>
-                <p id="elecMonthlyCost" class="font-display font-extrabold text-base sm:text-lg text-emeraldCivic-700 mt-0.5">Rp 0</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Pengingat Jadwal Tagihan Rutin (Tersimpan di localStorage) -->
-        <div class="lg:col-span-6 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-5">
-          <div class="space-y-4">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-civic-100 text-civic-600 flex items-center justify-center">
-                <i data-lucide="calendar-clock" class="w-5 h-5"></i>
-              </div>
-              <div>
-                <h3 class="font-display font-bold text-lg text-slate-900">Pengingat Tagihan & Kewajiban Rutin</h3>
-                <p class="text-xs text-slate-500">Tersimpan otomatis di perangkat Anda (PLN, PDAM, BPJS, Internet, Iuran RT)</p>
-              </div>
-            </div>
-
-            <!-- Form Tambah Pengingat -->
-            <form id="billReminderForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
-              <div class="sm:col-span-5">
-                <input type="text" id="billName" required placeholder="Nama (mis: BPJS Kesehatan)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-civic-500" />
-              </div>
-              <div class="sm:col-span-3">
-                <input type="number" id="billDueDay" min="1" max="31" required placeholder="Tgl (1-31)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-civic-500" />
-              </div>
-              <div class="sm:col-span-4">
-                <input type="number" id="billAmount" required placeholder="Nominal (Rp)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-civic-500" />
-              </div>
-              <div class="sm:col-span-12">
-                <button type="submit" class="w-full bg-civic-600 hover:bg-civic-700 text-white font-semibold py-2 px-3 rounded-lg text-xs transition flex items-center justify-center gap-1.5">
-                  <i data-lucide="bell-plus" class="w-3.5 h-3.5"></i> Simpan Pengingat Tagihan
-                </button>
-              </div>
-            </form>
-
-            <!-- Daftar Pengingat -->
-            <div id="billRemindersList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
-              <!-- Diisi via JS -->
-            </div>
-          </div>
-
-          <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-            <span class="text-slate-500">Total Estimasi Tagihan Bulanan:</span>
-            <span id="totalMonthlyBills" class="font-display font-extrabold text-base text-slate-900">Rp 0</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Footer -->
-  <footer class="bg-white border-t border-slate-200 mt-12">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-      <div class="flex items-center gap-2">
-        <div class="w-6 h-6 rounded-lg bg-civic-600 text-white flex items-center justify-center">
-          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-        </div>
-        <span class="font-semibold text-slate-700">LayananWarga</span> — Gotong Royong Digital untuk Kemudahan Bersama.
-      </div>
-      <div class="flex items-center gap-4">
-        <button onclick="resetDemoData()" class="text-slate-400 hover:text-rose-600 transition underline">Reset Data Simulasi</button>
-        <span>© 2026 LayananWarga Indonesia</span>
-      </div>
-    </div>
-  </footer>
-
-  <!-- ========================================== -->
-  <!-- MODALS (Kontak Bantuan, Tambah Bantuan, Panggilan Darurat, Wilayah) -->
-  <!-- ========================================== -->
-
-  <!-- Modal 1: Tambah Posting Saling Bantu -->
-  <div id="mutualAidModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="font-display font-bold text-lg text-slate-900">Posting ke Papan Saling Bantu</h3>
-        <button onclick="closeModal('mutualAidModal')" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <form id="mutualAidForm" class="space-y-3.5">
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Postingan *</label>
-            <select id="aidType" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
-              <option value="Butuh Bantuan">Butuh Bantuan</option>
-              <option value="Tawarkan Bantuan">Tawarkan Bantuan</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori *</label>
-            <select id="aidCategory" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
-              <option value="Donor Darah">Donor Darah</option>
-              <option value="Pinjam Alat Medis">Pinjam Alat Medis</option>
-              <option value="Berbagi Makanan / Sembako">Berbagi Makanan / Sembako</option>
-              <option value="Jasa Sukarela / Tenaga">Jasa Sukarela / Tenaga</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Kebutuhan / Bantuan *</label>
-          <input type="text" id="aidTitle" required placeholder="Contoh: Pinjamkan Tabung Oksigen 1m3 Gratis untuk Warga" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan Detail *</label>
-          <textarea id="aidDescription" rows="3" required placeholder="Jelaskan detail syarat, golongan darah, atau kondisi alat..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"></textarea>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Lokasi / Kecamatan *</label>
-            <input type="text" id="aidLocation" required placeholder="Contoh: Kapongan, Situbondo" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">No. WhatsApp / Telepon *</label>
-            <input type="text" id="aidContact" required placeholder="Contoh: 0812-3456-7890" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Warga / Komunitas *</label>
-          <input type="text" id="aidAuthor" required placeholder="Contoh: Ibu Rahma / Karang Taruna" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-        </div>
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closeModal('mutualAidModal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
-          <button type="submit" class="bg-emeraldCivic-600 hover:bg-emeraldCivic-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow-sm">Terbitkan Sekarang</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal 2: Kontak Cepat Saling Bantu -->
-  <div id="contactAidModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-      <div class="flex items-center justify-between">
-        <span id="modalAidBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emeraldCivic-100 text-emeraldCivic-700">Tawarkan Bantuan</span>
-        <button onclick="closeModal('contactAidModal')" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <div>
-        <h3 id="modalAidTitle" class="font-display font-bold text-lg text-slate-900">Judul Bantuan</h3>
-        <p id="modalAidDesc" class="text-xs text-slate-600 mt-1.5 leading-relaxed"></p>
-      </div>
-      <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-xs">
-        <div class="flex justify-between">
-          <span class="text-slate-500">Kontak Warga:</span>
-          <span id="modalAidAuthor" class="font-bold text-slate-800">-</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="text-slate-500">Wilayah:</span>
-          <span id="modalAidLocation" class="font-semibold text-slate-800">-</span>
-        </div>
-        <div class="flex justify-between items-center pt-1 border-t border-slate-200">
-          <span class="text-slate-500">Nomor Telepon / WA:</span>
-          <span id="modalAidPhone" class="font-mono font-bold text-sm text-civic-700">-</span>
-        </div>
-      </div>
-      <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <button id="copyAidPhoneBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
-          <i data-lucide="copy" class="w-4 h-4"></i> Salin Nomor
-        </button>
-        <button id="simulateWaBtn" class="bg-emeraldCivic-600 hover:bg-emeraldCivic-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
-          <i data-lucide="message-circle" class="w-4 h-4"></i> Hubungi Sekarang
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal 3: Simulasi Panggilan Darurat -->
-  <div id="emergencyCallModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-rose-200 space-y-5">
-      <div class="w-16 h-16 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto animate-pulse">
-        <i data-lucide="phone-call" class="w-8 h-8"></i>
-      </div>
-      <div>
-        <p class="text-xs font-semibold uppercase tracking-wider text-rose-600">Menghubungkan Layanan Darurat</p>
-        <h3 id="callServiceName" class="font-display font-extrabold text-xl text-slate-900 mt-1">Ambulans / Medis</h3>
-        <p id="callServiceNumber" class="font-mono text-3xl font-extrabold text-rose-600 mt-2">118 / 119</p>
-      </div>
-      <p class="text-xs text-slate-500 leading-relaxed">
-        Pastikan Anda berada di tempat aman dan siap menyebutkan lokasi kejadian serta kondisi darurat secara singkat.
-      </p>
-      <div class="flex gap-2.5">
-        <button onclick="copyTextToClipboard(document.getElementById('callServiceNumber').innerText, 'Nomor darurat disalin!')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 rounded-xl text-xs">
-          Salin Nomor
-        </button>
-        <button onclick="closeModal('emergencyCallModal')" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl text-xs">
-          Tutup Panggilan
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal 4: Ubah Wilayah Aktif -->
-  <div id="regionModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="font-display font-bold text-base text-slate-900">Pilih Wilayah Layanan</h3>
-        <button onclick="closeModal('regionModal')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <input type="text" id="regionInput" placeholder="Ketik nama kota/kabupaten Anda..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
-      <div class="flex flex-wrap gap-1.5">
-        <button onclick="setRegion('Situbondo & Sekitarnya')" class="text-xs bg-civic-50 text-civic-700 px-2.5 py-1 rounded-lg font-medium">Situbondo</button>
-        <button onclick="setRegion('Banyuwangi & Sekitarnya')" class="text-xs bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg font-medium">Banyuwangi</button>
-        <button onclick="setRegion('Surabaya & Sekitarnya')" class="text-xs bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg font-medium">Surabaya</button>
-        <button onclick="setRegion('Malang Raya')" class="text-xs bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg font-medium">Malang</button>
-      </div>
-      <button onclick="saveCustomRegion()" class="w-full bg-civic-600 text-white font-bold py-2.5 rounded-xl text-xs">Simpan Wilayah</button>
-    </div>
-  </div>
-
-  <!-- Toast Notification Container -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- JavaScript Application Logic -->
-  <script>
-    // =========================================================
-    // 1. STATE & DATA DEFAULT (LOCALSTORAGE PERSISTENCE)
-    // =========================================================
-    const STORAGE_KEYS = {
-      REPORTS: 'layananwarga_reports_v1',
-      UPVOTED: 'layananwarga_upvoted_v1',
-      AID: 'layananwarga_mutual_aid_v1',
-      BILLS: 'layananwarga_bills_v1',
-      REGION: 'layananwarga_region_v1'
-    };
-
-    const defaultReports = [
-      {
-        id: 'rep-1',
-        title: 'Lampu Penerangan Jalan Umum (PJU) Padam Total',
-        category: 'Lampu Jalan (PJU)',
-        urgency: 'Tinggi',
-        location: 'Jl. Basuki Rahmat (Depan SMPN 1), Situbondo',
-        description: 'Tiga titik lampu jalan mati sejak 3 hari lalu. Kondisi sangat gelap saat malam hari dan rawan kecelakaan bagi pengendara motor maupun pejalan kaki.',
-        author: 'Hendra Wijaya',
-        status: 'Diproses',
-        upvotes: 28,
-        createdAt: '2 jam lalu',
-        photo: null
-      },
-      {
-        id: 'rep-2',
-        title: 'Jalan Berlubang Cukup Dalam di Jalur Utama',
-        category: 'Jalan & Jembatan',
-        urgency: 'Tinggi',
-        location: 'Jl. Raya Panarukan KM 3, Situbondo',
-        description: 'Lubang berdiameter sekitar 80cm dengan kedalaman 15cm tertutup genangan saat hujan. Sudah beberapa kali membuat pengendara oleng.',
-        author: 'Siti Aminah',
-        status: 'Menunggu',
-        upvotes: 42,
-        createdAt: '5 jam lalu',
-        photo: null
-      },
-      {
-        id: 'rep-3',
-        title: 'Saluran Drainase Tersumbat Sampah Plastik & Ranting',
-        category: 'Saluran Air / Banjir',
-        urgency: 'Sedang',
-        location: 'Perumahan Panji Permai Blok C, Situbondo',
-        description: 'Air selokan meluap ke badan jalan setiap hujan deras karena gorong-gorong tersumbat endapan lumpur dan sampah.',
-        author: 'Ketua RT 04 / RW 02',
-        status: 'Selesai',
-        upvotes: 19,
-        createdAt: '1 hari lalu',
-        photo: null
-      },
-      {
-        id: 'rep-4',
-        title: 'Tumpukan Sampah Liar di Bahu Jalan',
-        category: 'Sampah & Kebersihan',
-        urgency: 'Sedang',
-        location: 'Jl. Argopuro Gang 2, Mimbaan, Situbondo',
-        description: 'Banyak warga luar membuang sampah rumah tangga di lahan kosong pinggir jalan sehingga menimbulkan bau menyengat.',
-        author: 'Rizky Pratama',
-        status: 'Diproses',
-        upvotes: 15,
-        createdAt: '2 hari lalu',
-        photo: null
-      }
-    ];
-
-    const defaultMutualAid = [
-      {
-        id: 'aid-1',
-        type: 'Butuh Bantuan',
-        category: 'Donor Darah',
-        title: 'Dibutuhkan Segera Pendonor Darah Golongan O+ (2 Kantong)',
-        description: 'Untuk pasien operasi di RSUD dr. Abdoer Rahem Situbondo. Bagi warga yang sehat dan memenuhi syarat mohon bantuannya.',
-        location: 'RSUD Abdoer Rahem, Situbondo',
-        contact: '0813-3644-1120',
-        author: 'Keluarga Bpk. Darmawan',
-        time: '30 menit lalu'
-      },
-      {
-        id: 'aid-2',
-        type: 'Tawarkan Bantuan',
-        category: 'Pinjam Alat Medis',
-        title: 'Pinjamkan Gratis Kursi Roda & Tabung Oksigen 1m³',
-        description: 'Tersedia 2 unit kursi roda standar dan 1 tabung oksigen lengkap dengan regulator untuk warga yang sedang sakit/pemulihan.',
-        location: 'Kelurahan Patokan, Situbondo',
-        contact: '0852-3310-8899',
-        author: 'Relawan Peduli Sehat',
-        time: '3 jam lalu'
-      },
-      {
-        id: 'aid-3',
-        type: 'Tawarkan Bantuan',
-        category: 'Berbagi Makanan / Sembako',
-        title: 'Jumat Berkah & Berbagi 40 Paket Nasi Hangat Siap Santap',
-        description: 'Dibagikan gratis untuk pekerja harian, tukang becak, dan warga yang membutuhkan mulai pukul 11.30 WIB.',
-        location: 'Masjid Agung Al-Abror, Situbondo',
-        contact: '0812-4988-7712',
-        author: 'Komunitas Pemuda Berbagi',
-        time: '5 jam lalu'
-      },
-      {
-        id: 'aid-4',
-        type: 'Butuh Bantuan',
-        category: 'Jasa Sukarela / Tenaga',
-        title: 'Bantuan Tenaga Kerja Bakti Bersihkan Musholla Pasca Hujan',
-        description: 'Mengajak 5–8 relawan warga sekitar untuk membantu membersihkan lumpur di halaman Musholla Al-Ikhlas besok pagi jam 07.00.',
-        location: 'Desa Kilensari, Panarukan',
-        contact: '0878-5521-4090',
-        author: 'Takmir Musholla Al-Ikhlas',
-        time: '1 hari lalu'
-      }
-    ];
-
-    const defaultBills = [
-      { id: 'bill-1', name: 'Token / Tagihan Listrik PLN', dueDay: 20, amount: 275000, paid: false },
-      { id: 'bill-2', name: 'Air Bersih PDAM', dueDay: 15, amount: 85000, paid: true },
-      { id: 'bill-3', name: 'Iuran BPJS Kesehatan Keluarga', dueDay: 10, amount: 140000, paid: false }
-    ];
-
-    const emergencyServices = [
-      { name: 'Ambulans & Gawat Darurat Medis', number: '118 / 119', desc: 'Penanganan medis darurat & evakuasi pasien', icon: 'ambulance', color: 'rose' },
-      { name: 'Pemadam Kebakaran (Damkar)', number: '113', desc: 'Kebakaran, evakuasi hewan liar & penyelamatan', icon: 'flame', color: 'orange' },
-      { name: 'Kepolisian (Polri)', number: '110', desc: 'Laporan kriminalitas, kecelakaan & gangguan kamtibmas', icon: 'shield-alert', color: 'blue' },
-      { name: 'Basarnas / Posko Bencana & SAR', number: '115', desc: 'Bencana alam, banjir, orang hilang & pencarian', icon: 'life-buoy', color: 'amber' },
-      { name: 'Gangguan Listrik PLN', number: '123', desc: 'Kabel putus, gardu meledak & pemadaman listrik', icon: 'zap', color: 'yellow' },
-      { name: 'Layanan Air Bersih PDAM', number: '(0338) 671425', desc: 'Pipa bocor utama & gangguan distribusi air warga', icon: 'droplets', color: 'cyan' }
-    ];
-
-    const publicFacilities = [
-      { name: 'RSUD dr. Abdoer Rahem', type: 'Rumah Sakit', address: 'Jl. Anggrek No. 68, Patokan, Situbondo', hours: 'Buka 24 Jam (IGD)', phone: '(0338) 673293' },
-      { name: 'RS Elizabeth Situbondo', type: 'Rumah Sakit', address: 'Jl. WR Supratman No. 2, Situbondo', hours: 'Buka 24 Jam (IGD)', phone: '(0338) 671174' },
-      { name: 'Puskesmas Panji', type: 'Puskesmas', address: 'Jl. Raya Banyuwangi, Mimbaan, Panji', hours: '07.00 – 21.00 WIB (UGD 24J)', phone: '(0338) 674118' },
-      { name: 'Puskesmas Besuki', type: 'Puskesmas', address: 'Jl. Raya Besuki No. 12, Situbondo', hours: 'Buka 24 Jam (UGD)', phone: '(0338) 891118' },
-      { name: 'Apotek Kimia Farma Sudirman', type: 'Apotek 24 Jam', address: 'Jl. PB Sudirman No. 45, Situbondo', hours: 'Buka 24 Jam', phone: '0811-3456-119' },
-      { name: 'Polres Situbondo (SPKT)', type: 'Kantor Polisi', address: 'Jl. PB Sudirman No. 30, Patokan, Situbondo', hours: 'Siaga 24 Jam', phone: '(0338) 671110' }
-    ];
-
-    // Load State from localStorage
-    let reports = JSON.parse(localStorage.getItem(STORAGE_KEYS.REPORTS)) || defaultReports;
-    let upvotedIds = JSON.parse(localStorage.getItem(STORAGE_KEYS.UPVOTED)) || [];
-    let mutualAids = JSON.parse(localStorage.getItem(STORAGE_KEYS.AID)) || defaultMutualAid;
-    let bills = JSON.parse(localStorage.getItem(STORAGE_KEYS.BILLS)) || defaultBills;
-    let currentRegion = localStorage.getItem(STORAGE_KEYS.REGION) || 'Situbondo & Sekitarnya';
-    let currentAidTypeFilter = 'Semua';
-    let uploadedPhotoBase64 = null;
-
-    // Appliances state for PLN calculator
-    let appliances = [
-      { id: 1, name: 'Lampu LED Rumah (6 Titik)', watt: 60, hours: 10 },
-      { id: 2, name: 'Kulkas 2 Pintu', watt: 120, hours: 24 },
-      { id: 3, name: 'Kipas Angin / AC Kamar', watt: 350, hours: 6 },
-      { id: 4, name: 'Rice Cooker & Dispenser', watt: 300, hours: 3 }
-    ];
-
-    // =========================================================
-    // 2. NAVIGATION & UI HELPERS
-    // =========================================================
-    function switchTab(tabName) {
-      // Hide all tabs
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-      const activeSection = document.getElementById(`tab-${tabName}`);
-      if (activeSection) {
-        activeSection.classList.remove('hidden');
-      }
-
-      // Update Desktop Nav styling
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        if (btn.dataset.tab === tabName) {
-          btn.classList.add('bg-white', 'text-civic-700', 'shadow-sm', 'font-semibold');
-          btn.classList.remove('text-slate-600', 'font-medium');
-        } else {
-          btn.classList.remove('bg-white', 'text-civic-700', 'shadow-sm', 'font-semibold');
-          btn.classList.add('text-slate-600', 'font-medium');
-        }
-      });
-
-      // Update Mobile Nav styling
-      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
-        if (btn.dataset.tab === tabName) {
-          btn.classList.add('bg-civic-50', 'text-civic-700', 'font-semibold');
-          btn.classList.remove('text-slate-600', 'font-medium');
-        } else {
-          btn.classList.remove('bg-civic-50', 'text-civic-700', 'font-semibold');
-          btn.classList.add('text-slate-600', 'font-medium');
-        }
-      });
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      lucide.createIcons();
-    }
-
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toastContainer');
-      const toast = document.createElement('div');
-      const bgClass = type === 'success' ? 'bg-slate-900 text-white border-emerald-500' : 'bg-civic-800 text-white border-civic-400';
-      const iconName = type === 'success' ? 'check-circle-2' : 'info';
-
-      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border-l-4 text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${bgClass}`;
-      toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>${message}</span>`;
-
-      container.appendChild(toast);
-      lucide.createIcons();
-
-      requestAnimationFrame(() => {
-        toast.classList.remove('translate-y-2', 'opacity-0');
-      });
-
-      setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
-        setTimeout(() => toast.remove(), 300);
-      }, 3200);
-    }
-
-    function copyTextToClipboard(text, successMsg = 'Teks berhasil disalin!') {
-      const tempInput = document.createElement('input');
-      tempInput.value = text;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      try {
-        document.execCommand('copy');
-        showToast(successMsg);
-      } catch (err) {
-        showToast('Gagal menyalin teks', 'info');
-      }
-      document.body.removeChild(tempInput);
-    }
-
-    function openModal(id) {
-      document.getElementById(id).classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
-
-    // Region selector
-    function openRegionModal() {
-      document.getElementById('regionInput').value = currentRegion;
-      openModal('regionModal');
-    }
-    function setRegion(val) {
-      currentRegion = val;
-      localStorage.setItem(STORAGE_KEYS.REGION, currentRegion);
-      document.getElementById('activeRegionBadge').innerText = currentRegion;
-      closeModal('regionModal');
-      showToast(`Wilayah layanan diubah ke ${currentRegion}`);
-    }
-    function saveCustomRegion() {
-      const val = document.getElementById('regionInput').value.trim();
-      if (val) setRegion(val);
-    }
-
-    // =========================================================
-    // 3. DASHBOARD & STATISTICS RENDERING
-    // =========================================================
-    function updateDashboardStats() {
-      const totalReports = reports.length;
-      const resolvedReports = reports.filter(r => r.status === 'Selesai').length;
-      const totalUpvotes = reports.reduce((acc, r) => acc + r.upvotes, 0);
-      const activeAid = mutualAids.length;
-
-      document.getElementById('statTotalReports').innerText = totalReports;
-      document.getElementById('statResolvedReports').innerText = resolvedReports;
-      document.getElementById('statMutualAid').innerText = activeAid;
-      document.getElementById('statTotalUpvotes').innerText = totalUpvotes;
-
-      // Category Chart
-      const categories = [
-        'Jalan & Jembatan',
-        'Lampu Jalan (PJU)',
-        'Sampah & Kebersihan',
-        'Saluran Air / Banjir',
-        'Fasilitas Taman / Umum'
-      ];
-      const colors = ['bg-civic-600', 'bg-amber-500', 'bg-emeraldCivic-500', 'bg-indigo-500', 'bg-rose-500'];
-      const chartContainer = document.getElementById('categoryChartContainer');
-      chartContainer.innerHTML = '';
-
-      categories.forEach((cat, idx) => {
-        const count = reports.filter(r => r.category === cat).length;
-        const pct = totalReports > 0 ? Math.round((count / totalReports) * 100) : 0;
-        chartContainer.innerHTML += `
-          <div>
-            <div class="flex justify-between text-xs mb-1">
-              <span class="font-medium text-slate-700">${cat}</span>
-              <span class="font-bold text-slate-900">${count} <span class="text-slate-400 font-normal">(${pct}%)</span></span>
-            </div>
-            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-              <div class="${colors[idx % colors.length]} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
-            </div>
-          </div>
-        `;
-      });
-
-      // Recent Feed on Dashboard
-      const feedContainer = document.getElementById('dashboardRecentFeed');
-      feedContainer.innerHTML = '';
-
-      const topReport = [...reports].sort((a, b) => b.upvotes - a.upvotes)[0];
-      const urgentAid = mutualAids[0];
-
-      if (topReport) {
-        feedContainer.innerHTML += `
-          <div onclick="switchTab('lapor')" class="cursor-pointer p-4 rounded-xl border border-slate-200 hover:border-civic-300 bg-slate-50/60 transition flex flex-col justify-between gap-2">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-1.5">
-                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-civic-100 text-civic-700">Prioritas Warga</span>
-                <span class="text-xs font-bold text-civic-700 flex items-center gap-1"><i data-lucide="thumbs-up" class="w-3 h-3"></i> ${topReport.upvotes}</span>
-              </div>
-              <h4 class="font-bold text-sm text-slate-900 line-clamp-1">${topReport.title}</h4>
-              <p class="text-xs text-slate-500 mt-1 line-clamp-2">${topReport.description}</p>
-            </div>
-            <div class="text-[11px] text-slate-400 flex items-center gap-1 pt-1">
-              <i data-lucide="map-pin" class="w-3 h-3 text-civic-500"></i> ${topReport.location}
-            </div>
-          </div>
-        `;
-      }
-
-      if (urgentAid) {
-        feedContainer.innerHTML += `
-          <div onclick="switchTab('bantu')" class="cursor-pointer p-4 rounded-xl border border-slate-200 hover:border-emeraldCivic-300 bg-emeraldCivic-50/30 transition flex flex-col justify-between gap-2">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-1.5">
-                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${urgentAid.type === 'Butuh Bantuan' ? 'bg-rose-100 text-rose-700' : 'bg-emeraldCivic-100 text-emeraldCivic-700'}">${urgentAid.type}</span>
-                <span class="text-[11px] text-slate-400">${urgentAid.time}</span>
-              </div>
-              <h4 class="font-bold text-sm text-slate-900 line-clamp-1">${urgentAid.title}</h4>
-              <p class="text-xs text-slate-500 mt-1 line-clamp-2">${urgentAid.description}</p>
-            </div>
-            <div class="text-[11px] text-emeraldCivic-700 font-semibold flex items-center gap-1 pt-1">
-              <i data-lucide="heart-handshake" class="w-3 h-3"></i> ${urgentAid.category} • ${urgentAid.location}
-            </div>
-          </div>
-        `;
-      }
-
-      lucide.createIcons();
-    }
-
-    // =========================================================
-    // 4. LAPOR FASILITAS UMUM LOGIC
-    // =========================================================
-    function fillLocationSample(loc) {
-      document.getElementById('reportLocation').value = loc;
-    }
-
-    function handlePhotoPreview(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      document.getElementById('photoFileName').innerText = file.name;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        uploadedPhotoBase64 = e.target.result;
-        document.getElementById('photoPreviewImg').src = uploadedPhotoBase64;
-        document.getElementById('photoPreviewBox').classList.remove('hidden');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function clearPhotoPreview() {
-      uploadedPhotoBase64 = null;
-      document.getElementById('reportPhotoInput').value = '';
-      document.getElementById('photoFileName').innerText = 'Klik untuk pilih foto dokumentasi';
-      document.getElementById('photoPreviewBox').classList.add('hidden');
-    }
-
-    document.getElementById('civicReportForm').addEventListener('submit', function(e) {
-      e.preventDefault();
-      const newReport = {
-        id: 'rep-' + Date.now(),
-        title: document.getElementById('reportTitle').value.trim(),
-        category: document.getElementById('reportCategory').value,
-        urgency: document.getElementById('reportUrgency').value,
-        location: document.getElementById('reportLocation').value.trim(),
-        description: document.getElementById('reportDescription').value.trim(),
-        author: document.getElementById('reportAuthor').value.trim() || 'Warga Peduli',
-        status: 'Menunggu',
-        upvotes: 1,
-        createdAt: 'Baru saja',
-        photo: uploadedPhotoBase64
-      };
-
-      reports.unshift(newReport);
-      upvotedIds.push(newReport.id);
-      saveReportsState();
-
-      this.reset();
-      clearPhotoPreview();
-      renderReports();
-      updateDashboardStats();
-      showToast('Laporan berhasil dikirim & dipublikasikan ke papan warga!');
-    });
-
-    function toggleUpvote(reportId) {
-      const report = reports.find(r => r.id === reportId);
-      if (!report) return;
-
-      const idx = upvotedIds.indexOf(reportId);
-      if (idx === -1) {
-        report.upvotes += 1;
-        upvotedIds.push(reportId);
-        showToast('Dukungan ditambahkan! Laporan naik prioritas.');
-      } else {
-        report.upvotes = Math.max(0, report.upvotes - 1);
-        upvotedIds.splice(idx, 1);
-      }
-
-      saveReportsState();
-      renderReports();
-      updateDashboardStats();
-    }
-
-    function cycleReportStatus(reportId) {
-      const order = ['Menunggu', 'Diproses', 'Selesai'];
-      const report = reports.find(r => r.id === reportId);
-      if (!report) return;
-      const nextStatus = order[(order.indexOf(report.status) + 1) % order.length];
-      report.status = nextStatus;
-      saveReportsState();
-      renderReports();
-      updateDashboardStats();
-      showToast(`Status laporan diperbarui menjadi "${nextStatus}"`);
-    }
-
-    function saveReportsState() {
-      try {
-        localStorage.setItem(STORAGE_KEYS.REPORTS, JSON.stringify(reports));
-        localStorage.setItem(STORAGE_KEYS.UPVOTED, JSON.stringify(upvotedIds));
-      } catch (e) {
-        // Fallback jika foto terlalu besar untuk localStorage
-        const reportsWithoutBigPhotos = reports.map(r => ({ ...r, photo: null }));
-        localStorage.setItem(STORAGE_KEYS.REPORTS, JSON.stringify(reportsWithoutBigPhotos));
-      }
-    }
-
-    function renderReports() {
-      const query = document.getElementById('searchReportInput').value.toLowerCase();
-      const statusFilter = document.getElementById('filterReportStatus').value;
-      const sortBy = document.getElementById('sortReportSelect').value;
-
-      let filtered = reports.filter(r => {
-        const matchQuery = r.title.toLowerCase().includes(query) || r.location.toLowerCase().includes(query) || r.category.toLowerCase().includes(query);
-        const matchStatus = statusFilter === 'Semua' || r.status === statusFilter;
-        return matchQuery && matchStatus;
-      });
-
-      if (sortBy === 'upvotes') {
-        filtered.sort((a, b) => b.upvotes - a.upvotes);
-      }
-
-      const container = document.getElementById('reportsListContainer');
-      if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="bg-white p-10 rounded-2xl border border-slate-200 text-center space-y-2">
-            <i data-lucide="search-x" class="w-10 h-10 text-slate-300 mx-auto"></i>
-            <p class="font-bold text-slate-700 text-sm">Tidak ada laporan yang sesuai filter</p>
-            <p class="text-xs text-slate-400">Coba ubah kata kunci pencarian atau filter status.</p>
-          </div>
-        `;
-        lucide.createIcons();
-        return;
-      }
-
-      container.innerHTML = filtered.map(r => {
-        const isUpvoted = upvotedIds.includes(r.id);
-        const statusStyles = {
-          'Menunggu': 'bg-amber-100 text-amber-800 border-amber-200',
-          'Diproses': 'bg-civic-100 text-civic-800 border-civic-200',
-          'Selesai': 'bg-emeraldCivic-100 text-emeraldCivic-800 border-emeraldCivic-200'
-        }[r.status] || 'bg-slate-100 text-slate-700';
-
-        const urgencyBadge = r.urgency === 'Tinggi'
-          ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700">Urgensi Tinggi</span>'
-          : '';
-
-        return `
-          <article class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700">${r.category}</span>
-                ${urgencyBadge}
-              </div>
-              <button onclick="cycleReportStatus('${r.id}')" title="Klik untuk simulasi ubah progres status" class="text-xs font-bold px-3 py-1 rounded-full border ${statusStyles} flex items-center gap-1.5 cursor-pointer hover:opacity-85 transition">
-                <span class="w-1.5 h-1.5 rounded-full bg-current"></span> ${r.status}
-              </button>
-            </div>
-
-            <div>
-              <h4 class="font-display font-bold text-base text-slate-900">${r.title}</h4>
-              <p class="text-xs text-slate-600 mt-1 leading-relaxed">${r.description}</p>
-            </div>
-
-            ${r.photo ? `
-              <div class="rounded-xl overflow-hidden border border-slate-200 max-h-52 bg-slate-100">
-                <img src="${r.photo}" alt="Bukti Laporan" class="w-full h-full object-cover" />
-              </div>
-            ` : ''}
-
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100">
-              <div class="space-y-0.5">
-                <div class="text-xs font-medium text-slate-700 flex items-center gap-1.5">
-                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-civic-600 shrink-0"></i> ${r.location}
+    <!-- RESPONSIVE ERGONOMIC DUAL-THUMB ARCADE CONTROLLER (ANDROID / TABLET / PC) -->
+    <div class="w-full max-w-[1020px] mt-2 sm:mt-3 px-1">
+        <div class="bg-slate-900/95 border-2 border-slate-700/90 rounded-2xl p-2 sm:p-3 shadow-2xl">
+            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+                <!-- Left Thumb: D-Pad + Jump + Guard -->
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button data-ctrl="left" class="pad-btn bg-slate-700 hover:bg-slate-600 active:bg-slate-500 text-white w-11 h-12 sm:w-13 sm:h-14 rounded-xl text-sm flex items-center justify-center">◀</button>
+                    <button data-ctrl="right" class="pad-btn bg-slate-700 hover:bg-slate-600 active:bg-slate-500 text-white w-11 h-12 sm:w-13 sm:h-14 rounded-xl text-sm flex items-center justify-center">▶</button>
+                    <button data-ctrl="jump" class="pad-btn bg-gradient-to-b from-emerald-500 to-emerald-700 text-white px-2.5 sm:px-3.5 h-12 sm:h-14 rounded-xl text-[8px] sm:text-[10px] flex flex-col items-center justify-center gap-1">
+                        <span>⬆</span>
+                        <span>JUMP</span>
+                    </button>
+                    <button data-ctrl="guard" class="pad-btn bg-amber-600 hover:bg-amber-500 text-white px-2.5 sm:px-3.5 h-12 sm:h-14 rounded-xl text-[8px] sm:text-[10px] flex flex-col items-center justify-center gap-1">
+                        <span>🛡</span>
+                        <span>BLOCK</span>
+                    </button>
                 </div>
-                <div class="text-[11px] text-slate-400">
-                  Dilaporkan oleh <strong class="text-slate-600">${r.author}</strong> • ${r.createdAt}
+
+                <!-- Center: Start / Pause -->
+                <button id="startPauseBtn" class="pad-btn bg-gradient-to-b from-indigo-500 to-indigo-700 hover:from-indigo-400 hover:to-indigo-600 text-yellow-300 px-2.5 sm:px-4 h-11 sm:h-12 rounded-xl text-[8px] sm:text-[10px] border border-indigo-300/40">
+                    START / PAUSE
+                </button>
+
+                <!-- Right Thumb: 3 Punch Buttons + Kick Button -->
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button data-ctrl="jab" class="pad-btn bg-gradient-to-b from-sky-500 to-sky-700 text-white w-11 h-12 sm:w-14 sm:h-14 rounded-xl text-[8px] sm:text-[10px] flex flex-col items-center justify-center gap-1">
+                        <span class="font-bold">JAB</span>
+                        <span class="text-[7px] text-sky-200">[J]</span>
+                    </button>
+                    <button data-ctrl="cross" class="pad-btn bg-gradient-to-b from-blue-500 to-blue-700 text-white w-11 h-12 sm:w-14 sm:h-14 rounded-xl text-[8px] sm:text-[10px] flex flex-col items-center justify-center gap-1">
+                        <span class="font-bold">HOOK</span>
+                        <span class="text-[7px] text-blue-200">[K]</span>
+                    </button>
+                    <button data-ctrl="upper" class="pad-btn bg-gradient-to-b from-rose-500 to-rose-700 text-white w-12 h-12 sm:w-15 sm:h-14 px-1.5 rounded-xl text-[8px] sm:text-[10px] flex flex-col items-center justify-center gap-1">
+                        <span class="font-bold">UPPER</span>
+                        <span class="text-[7px] text-rose-200">[L]</span>
+                    </button>
+                    <button data-ctrl="kick" class="pad-btn bg-gradient-to-b from-purple-500 to-purple-700 text-white w-12 h-12 sm:w-15 sm:h-14 px-1.5 rounded-xl text-[8px] sm:text-[10px] flex flex-col items-center justify-center gap-1 border border-purple-300/40">
+                        <span class="font-bold">KICK</span>
+                        <span class="text-[7px] text-purple-200">[I]</span>
+                    </button>
                 </div>
-              </div>
-
-              <button onclick="toggleUpvote('${r.id}')" class="self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition border ${isUpvoted ? 'bg-civic-600 text-white border-civic-600 shadow-sm' : 'bg-slate-50 hover:bg-civic-50 text-slate-700 border-slate-200'}">
-                <i data-lucide="thumbs-up" class="w-3.5 h-3.5"></i>
-                <span>Dukung (${r.upvotes})</span>
-              </button>
             </div>
-          </article>
-        `;
-      }).join('');
 
-      lucide.createIcons();
-    }
-
-    // =========================================================
-    // 5. DIREKTORI NOMOR DARURAT & LOKASI TERDEKAT
-    // =========================================================
-    function renderEmergencyCards() {
-      const grid = document.getElementById('emergencyCardsGrid');
-      const colorMap = {
-        rose: 'bg-rose-50 text-rose-600 border-rose-200',
-        orange: 'bg-orange-50 text-orange-600 border-orange-200',
-        blue: 'bg-blue-50 text-blue-600 border-blue-200',
-        amber: 'bg-amber-50 text-amber-600 border-amber-200',
-        yellow: 'bg-yellow-50 text-yellow-700 border-yellow-200',
-        cyan: 'bg-cyan-50 text-cyan-700 border-cyan-200'
-      };
-
-      grid.innerHTML = emergencyServices.map(srv => `
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
-          <div class="flex items-start gap-3.5">
-            <div class="w-11 h-11 rounded-xl border ${colorMap[srv.color]} flex items-center justify-center shrink-0">
-              <i data-lucide="${srv.icon}" class="w-5 h-5"></i>
+            <!-- Compact Control Guide -->
+            <div class="hidden sm:flex justify-between items-center mt-2 pt-2 border-t border-slate-800 text-[8px] text-slate-400">
+                <div><span class="text-cyan-400">P1 KEYBOARD:</span> [A/D] Gerak • [W] Lompat • [S] Block • [J] Jab • [K] Hook • [L] Upper • [I] Kick</div>
+                <div><span class="text-purple-400">COMBO BARU:</span> JAB→HOOK→KICK (Cyclone!) • LOMPAT+KICK (Flying Dragon!)</div>
             </div>
-            <div>
-              <h3 class="font-display font-bold text-sm text-slate-900">${srv.name}</h3>
-              <p class="font-mono font-extrabold text-xl text-civic-700 mt-0.5">${srv.number}</p>
-              <p class="text-xs text-slate-500 mt-1">${srv.desc}</p>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
-            <button onclick="copyTextToClipboard('${srv.number}', 'Nomor ${srv.name} (${srv.number}) disalin!')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin
-            </button>
-            <button onclick="triggerEmergencyCall('${srv.name}', '${srv.number}')" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
-              <i data-lucide="phone-call" class="w-3.5 h-3.5"></i> Panggil
-            </button>
-          </div>
         </div>
-      `).join('');
+    </div>
 
-      lucide.createIcons();
-    }
+    <script>
+    /**
+     * KNOCKOUT!! RETRO BOXING & KICKBOXING 32-BIT EDITION
+     * - Complete, self-contained single-file arcade game
+     * - 960x540 shaded 32-bit arcade graphics, crowd, ring girl, coaches, referee & photographers
+     * - Web Audio API 32-bit synth BGM, crowd roar SFX & Android/mobile haptic vibration
+     * - Jump physics, Ground/Aerial Foot Kicks, Combo finishers & balanced durability
+     */
+    (function () {
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = 960;
+        const H = 540;
 
-    function triggerEmergencyCall(name, number) {
-      document.getElementById('callServiceName').innerText = name;
-      document.getElementById('callServiceNumber').innerText = number;
-      openModal('emergencyCallModal');
-    }
+        // ========================================================
+        // 1. 32-BIT WEB AUDIO SYNTHESIZER (BGM + CROWD + SFX)
+        // ========================================================
+        class Audio32Engine {
+            constructor() {
+                this.ctx = null;
+                this.bgmEnabled = true;
+                this.sfxEnabled = true;
+                this.bgmPlaying = false;
+                this.bgmTimer = null;
+                this.stepIndex = 0;
 
-    function renderFacilities() {
-      const q = document.getElementById('searchFacilityInput').value.toLowerCase();
-      const typeFilter = document.getElementById('filterFacilityType').value;
+                this.bassLine = [
+                    110, 110, 146.83, 130.81, 110, 98, 130.81, 146.83,
+                    164.81, 164.81, 196.00, 146.83, 130.81, 146.83, 164.81, 146.83
+                ];
+                this.leadLine = [
+                    440, 0, 523.25, 587.33, 659.25, 587.33, 523.25, 440,
+                    392.00, 440, 493.88, 587.33, 659.25, 783.99, 659.25, 587.33
+                ];
+            }
 
-      const filtered = publicFacilities.filter(f => {
-        const matchQ = f.name.toLowerCase().includes(q) || f.address.toLowerCase().includes(q);
-        const matchT = typeFilter === 'Semua' || f.type === typeFilter;
-        return matchQ && matchT;
-      });
+            init() {
+                try {
+                    if (!this.ctx) {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (AudioCtx) {
+                            this.ctx = new AudioCtx();
+                        }
+                    }
+                    if (this.ctx && this.ctx.state === 'suspended') {
+                        this.ctx.resume();
+                    }
+                } catch (err) {
+                    // Ignore audio init errors on restricted devices
+                }
+            }
 
-      const container = document.getElementById('facilitiesListContainer');
-      if (filtered.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-500 col-span-2 text-center py-6">Tidak ditemukan fasilitas yang sesuai pencarian.</p>`;
-        return;
-      }
+            playTone(freq, type, duration, gainVal, slideFreq = null) {
+                if (!this.sfxEnabled || !this.ctx || freq <= 0) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    if (slideFreq && slideFreq > 0) {
+                        osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideFreq), now + duration);
+                    }
+                    gain.gain.setValueAtTime(gainVal, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
-      container.innerHTML = filtered.map(f => `
-        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white transition flex flex-col justify-between gap-3">
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-civic-100 text-civic-800">${f.type}</span>
-              <span class="text-[11px] font-semibold text-emeraldCivic-700 flex items-center gap-1">
-                <span class="w-1.5 h-1.5 rounded-full bg-emeraldCivic-500"></span> ${f.hours}
-              </span>
-            </div>
-            <h4 class="font-bold text-sm text-slate-900 mt-2">${f.name}</h4>
-            <p class="text-xs text-slate-500 mt-0.5 flex items-start gap-1">
-              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5"></i> ${f.address}
-            </p>
-          </div>
-          <div class="flex items-center justify-between pt-2 border-t border-slate-200/70 text-xs">
-            <span class="font-mono font-semibold text-slate-700">${f.phone}</span>
-            <button onclick="copyTextToClipboard('${f.phone}', 'Nomor telepon ${f.name} disalin!')" class="text-civic-600 hover:text-civic-800 font-semibold flex items-center gap-1">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin No.
-            </button>
-          </div>
-        </div>
-      `).join('');
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.01);
+                } catch (err) {
+                    // Ignore audio playback errors
+                }
+            }
 
-      lucide.createIcons();
-    }
+            playNoise(duration, gainVal, filterFreq = 1200) {
+                if (!this.sfxEnabled || !this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const bufferSize = Math.max(1, Math.floor(this.ctx.sampleRate * duration));
+                    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = Math.random() * 2 - 1;
+                    }
 
-    // =========================================================
-    // 6. PAPAN SALING BANTU & BERBAGI
-    // =========================================================
-    function openMutualAidModal() {
-      openModal('mutualAidModal');
-    }
+                    const noise = this.ctx.createBufferSource();
+                    noise.buffer = buffer;
 
-    function setAidTypeFilter(type) {
-      currentAidTypeFilter = type;
-      document.querySelectorAll('.aid-type-btn').forEach(btn => {
-        btn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm', 'font-bold');
-        btn.classList.add('text-slate-600', 'font-semibold');
-      });
+                    const filter = this.ctx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.setValueAtTime(filterFreq, now);
+                    filter.Q.setValueAtTime(1.1, now);
 
-      const activeBtnId = type === 'Semua' ? 'aidTabAll' : (type === 'Butuh Bantuan' ? 'aidTabNeed' : 'aidTabOffer');
-      const activeBtn = document.getElementById(activeBtnId);
-      activeBtn.classList.add('bg-white', 'text-slate-900', 'shadow-sm', 'font-bold');
-      activeBtn.classList.remove('text-slate-600', 'font-semibold');
+                    const gain = this.ctx.createGain();
+                    gain.gain.setValueAtTime(gainVal, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
-      renderMutualAid();
-    }
+                    noise.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(this.ctx.destination);
 
-    document.getElementById('mutualAidForm').addEventListener('submit', function(e) {
-      e.preventDefault();
-      const newAid = {
-        id: 'aid-' + Date.now(),
-        type: document.getElementById('aidType').value,
-        category: document.getElementById('aidCategory').value,
-        title: document.getElementById('aidTitle').value.trim(),
-        description: document.getElementById('aidDescription').value.trim(),
-        location: document.getElementById('aidLocation').value.trim(),
-        contact: document.getElementById('aidContact').value.trim(),
-        author: document.getElementById('aidAuthor').value.trim(),
-        time: 'Baru saja'
-      };
+                    noise.start(now);
+                    noise.stop(now + duration + 0.01);
+                } catch (err) {
+                    // Ignore noise errors
+                }
+            }
 
-      mutualAids.unshift(newAid);
-      localStorage.setItem(STORAGE_KEYS.AID, JSON.stringify(mutualAids));
+            startBgm() {
+                if (!this.bgmEnabled || this.bgmPlaying) return;
+                this.init();
+                this.bgmPlaying = true;
 
-      this.reset();
-      closeModal('mutualAidModal');
-      renderMutualAid();
-      updateDashboardStats();
-      showToast('Postingan Saling Bantu berhasil diterbitkan!');
-    });
+                const tick = () => {
+                    if (!this.bgmPlaying || !this.bgmEnabled) return;
+                    if (this.ctx && this.ctx.state === 'running' && gameState !== STATE.PAUSED) {
+                        const idx = this.stepIndex % this.bassLine.length;
+                        const bassFreq = this.bassLine[idx];
+                        const leadFreq = this.leadLine[idx];
 
-    function openContactAidModal(aidId) {
-      const item = mutualAids.find(a => a.id === aidId);
-      if (!item) return;
+                        const now = this.ctx.currentTime;
+                        const bOsc = this.ctx.createOscillator();
+                        const bGain = this.ctx.createGain();
+                        bOsc.type = 'triangle';
+                        bOsc.frequency.setValueAtTime(bassFreq, now);
+                        bGain.gain.setValueAtTime(0.11, now);
+                        bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+                        bOsc.connect(bGain);
+                        bGain.connect(this.ctx.destination);
+                        bOsc.start(now);
+                        bOsc.stop(now + 0.15);
 
-      const badge = document.getElementById('modalAidBadge');
-      badge.innerText = `${item.type} • ${item.category}`;
-      badge.className = item.type === 'Butuh Bantuan'
-        ? 'text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700'
-        : 'text-xs font-bold px-2.5 py-1 rounded-full bg-emeraldCivic-100 text-emeraldCivic-700';
+                        if (leadFreq > 0) {
+                            const lOsc = this.ctx.createOscillator();
+                            const lGain = this.ctx.createGain();
+                            lOsc.type = 'sawtooth';
+                            lOsc.frequency.setValueAtTime(leadFreq, now);
+                            lGain.gain.setValueAtTime(0.045, now);
+                            lGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                            lOsc.connect(lGain);
+                            lGain.connect(this.ctx.destination);
+                            lOsc.start(now);
+                            lOsc.stop(now + 0.13);
+                        }
 
-      document.getElementById('modalAidTitle').innerText = item.title;
-      document.getElementById('modalAidDesc').innerText = item.description;
-      document.getElementById('modalAidAuthor').innerText = item.author;
-      document.getElementById('modalAidLocation').innerText = item.location;
-      document.getElementById('modalAidPhone').innerText = item.contact;
+                        if (idx % 2 === 1) {
+                            this.playNoise(0.045, 0.035, 3200);
+                        }
+                        this.stepIndex++;
+                    }
 
-      document.getElementById('copyAidPhoneBtn').onclick = () => {
-        copyTextToClipboard(item.contact, `Kontak ${item.author} (${item.contact}) disalin!`);
-      };
+                    const dangerMode = Boolean(p1 && p2 && (p1.hp < 65 || p2.hp < 65) && gameState === STATE.FIGHT);
+                    const interval = dangerMode ? 125 : 155;
+                    this.bgmTimer = setTimeout(tick, interval);
+                };
+                tick();
+            }
 
-      document.getElementById('simulateWaBtn').onclick = () => {
-        copyTextToClipboard(item.contact, `Nomor WA disalin! Menghubungkan ke ${item.author}...`);
-        closeModal('contactAidModal');
-      };
+            stopBgm() {
+                this.bgmPlaying = false;
+                if (this.bgmTimer) {
+                    clearTimeout(this.bgmTimer);
+                    this.bgmTimer = null;
+                }
+            }
 
-      openModal('contactAidModal');
-    }
+            crowdCheer(intensity = 1.0) {
+                if (!this.sfxEnabled || !this.ctx) return;
+                const dur = Math.min(1.4, 0.55 * intensity);
+                const vol = Math.min(0.28, 0.12 * intensity);
+                this.playNoise(dur, vol, 850);
+                setTimeout(() => this.playNoise(dur * 0.7, vol * 0.8, 1250), 110);
+            }
 
-    function renderMutualAid() {
-      const catFilter = document.getElementById('filterAidCategory').value;
+            bellRing() {
+                if (!this.sfxEnabled || !this.ctx) return;
+                [880, 1318.5, 1760].forEach((f, i) => {
+                    setTimeout(() => this.playTone(f, 'sine', 0.65, 0.16), i * 35);
+                });
+            }
 
-      // Update counters
-      document.getElementById('countAidAll').innerText = mutualAids.length;
-      document.getElementById('countAidNeed').innerText = mutualAids.filter(a => a.type === 'Butuh Bantuan').length;
-      document.getElementById('countAidOffer').innerText = mutualAids.filter(a => a.type === 'Tawarkan Bantuan').length;
+            swing() {
+                this.playNoise(0.08, 0.13, 1800);
+                this.playTone(220, 'triangle', 0.07, 0.08, 95);
+            }
 
-      const filtered = mutualAids.filter(a => {
-        const matchType = currentAidTypeFilter === 'Semua' || a.type === currentAidTypeFilter;
-        const matchCat = catFilter === 'Semua' || a.category === catFilter;
-        return matchType && matchCat;
-      });
+            jumpSound() {
+                this.playTone(180, 'sine', 0.14, 0.14, 420);
+            }
 
-      const grid = document.getElementById('mutualAidGrid');
-      if (filtered.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full bg-white p-10 rounded-2xl border border-slate-200 text-center space-y-2">
-            <i data-lucide="heart-off" class="w-10 h-10 text-slate-300 mx-auto"></i>
-            <p class="font-bold text-slate-700 text-sm">Belum ada postingan pada kategori ini</p>
-            <p class="text-xs text-slate-400">Jadilah yang pertama berbagi atau mengajukan kebutuhan bantuan.</p>
-          </div>
-        `;
-        lucide.createIcons();
-        return;
-      }
+            hitJab() {
+                this.playNoise(0.11, 0.28, 1100);
+                this.playTone(150, 'square', 0.09, 0.15, 55);
+            }
 
-      grid.innerHTML = filtered.map(a => {
-        const isNeed = a.type === 'Butuh Bantuan';
-        return `
-          <div class="bg-white p-5 rounded-2xl border ${isNeed ? 'border-rose-200/80' : 'border-emeraldCivic-200/80'} shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isNeed ? 'bg-rose-100 text-rose-700' : 'bg-emeraldCivic-100 text-emeraldCivic-700'}">
-                  ${a.type}
-                </span>
-                <span class="text-[11px] text-slate-400">${a.time}</span>
-              </div>
-              <div class="text-xs font-semibold text-civic-700">${a.category}</div>
-              <h4 class="font-display font-bold text-base text-slate-900 leading-snug">${a.title}</h4>
-              <p class="text-xs text-slate-600 leading-relaxed">${a.description}</p>
-            </div>
+            hitHook() {
+                this.playNoise(0.16, 0.36, 900);
+                this.playTone(130, 'sawtooth', 0.14, 0.18, 42);
+            }
 
-            <div class="space-y-3 pt-3 border-t border-slate-100">
-              <div class="text-[11px] text-slate-500 space-y-1">
-                <div class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i> ${a.location}</div>
-                <div class="flex items-center gap-1.5"><i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i> ${a.author}</div>
-              </div>
-              <button onclick="openContactAidModal('${a.id}')" class="w-full ${isNeed ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emeraldCivic-600 hover:bg-emeraldCivic-700'} text-white font-bold py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow-sm">
-                <i data-lucide="phone" class="w-3.5 h-3.5"></i> ${isNeed ? 'Bantu Sekarang' : 'Hubungi Warga'}
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
+            hitUppercut() {
+                this.playNoise(0.25, 0.45, 700);
+                this.playTone(190, 'sawtooth', 0.22, 0.22, 32);
+                this.playTone(540, 'square', 0.15, 0.12, 880);
+            }
 
-      lucide.createIcons();
-    }
+            hitKick(isAerial = false) {
+                this.playNoise(0.22, 0.42, 650);
+                this.playTone(isAerial ? 260 : 155, 'sawtooth', 0.18, 0.22, 42);
+                if (isAerial) {
+                    this.playTone(620, 'square', 0.16, 0.14, 980);
+                }
+            }
 
-    // =========================================================
-    // 7. KALKULATOR LISTRIK PLN & PENGINGAT TAGIHAN
-    // =========================================================
-    function formatRupiah(num) {
-      return 'Rp ' + Math.round(num).toLocaleString('id-ID');
-    }
+            comboFinisher(comboCount) {
+                this.playTone(523.25, 'square', 0.12, 0.14, 783.99);
+                setTimeout(() => this.playTone(783.99, 'square', 0.18, 0.16, 1046.5), 80);
+                this.crowdCheer(Math.min(1.8, 0.8 + comboCount * 0.2));
+                triggerCrowdExcitement(85);
+            }
 
-    function renderAppliances() {
-      const container = document.getElementById('applianceList');
-      container.innerHTML = appliances.map(item => `
-        <div class="grid grid-cols-12 gap-2 items-center bg-white p-2 rounded-lg border border-slate-200/80 text-xs">
-          <div class="col-span-5">
-            <input type="text" value="${item.name}" onchange="updateAppliance(${item.id}, 'name', this.value)" class="w-full font-medium text-slate-800 focus:outline-none" placeholder="Nama alat" />
-          </div>
-          <div class="col-span-3 flex items-center gap-1">
-            <input type="number" min="1" value="${item.watt}" onchange="updateAppliance(${item.id}, 'watt', this.value)" class="w-full border border-slate-200 rounded px-1.5 py-1 text-right font-mono" />
-            <span class="text-[10px] text-slate-400">W</span>
-          </div>
-          <div class="col-span-3 flex items-center gap-1">
-            <input type="number" min="0" max="24" step="0.5" value="${item.hours}" onchange="updateAppliance(${item.id}, 'hours', this.value)" class="w-full border border-slate-200 rounded px-1.5 py-1 text-right font-mono" />
-            <span class="text-[10px] text-slate-400">jam</span>
-          </div>
-          <div class="col-span-1 text-right">
-            <button type="button" onclick="removeAppliance(${item.id})" class="text-slate-400 hover:text-rose-500">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-            </button>
-          </div>
-        </div>
-      `).join('');
+            block() {
+                this.playTone(340, 'triangle', 0.08, 0.16, 180);
+                this.playNoise(0.06, 0.15, 2200);
+            }
 
-      lucide.createIcons();
-      calculateElectricity();
-    }
+            pickupItem() {
+                this.playTone(587.33, 'sine', 0.1, 0.16, 880);
+                setTimeout(() => this.playTone(880, 'sine', 0.16, 0.18, 1174.66), 75);
+            }
 
-    function addApplianceRow() {
-      appliances.push({ id: Date.now(), name: 'Alat Elektronik Baru', watt: 100, hours: 2 });
-      renderAppliances();
-    }
+            countBeep(isFinal = false) {
+                this.playTone(isFinal ? 660 : 440, 'square', isFinal ? 0.35 : 0.16, 0.15);
+            }
+        }
 
-    function updateAppliance(id, field, value) {
-      const item = appliances.find(a => a.id === id);
-      if (!item) return;
-      item[field] = field === 'name' ? value : parseFloat(value) || 0;
-      calculateElectricity();
-    }
+        const sfx = new Audio32Engine();
 
-    function removeAppliance(id) {
-      appliances = appliances.filter(a => a.id !== id);
-      renderAppliances();
-    }
+        // ========================================================
+        // 2. ANDROID / MOBILE HAPTIC VIBRATION HELPER
+        // ========================================================
+        let vibrationEnabled = true;
+        function triggerVibrate(pattern) {
+            if (!vibrationEnabled) return;
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(pattern);
+                }
+            } catch (err) {
+                // Ignore vibration errors on unsupported browsers
+            }
+        }
 
-    function calculateElectricity() {
-      const tariff = parseFloat(document.getElementById('plnTariff').value) || 1444.70;
-      const totalWattHours = appliances.reduce((sum, item) => sum + (item.watt * item.hours), 0);
-      const dailyKwh = totalWattHours / 1000;
-      const dailyCost = dailyKwh * tariff;
-      const monthlyCost = dailyCost * 30;
+        // ========================================================
+        // 3. GAME CONSTANTS, STATE & ARENA PEOPLE / ITEMS
+        // ========================================================
+        const STATE = {
+            TITLE: 'TITLE',
+            RING_GIRL: 'RING_GIRL',
+            FIGHT: 'FIGHT',
+            PAUSED: 'PAUSED',
+            KNOCKDOWN: 'KNOCKDOWN',
+            ROUND_OVER: 'ROUND_OVER',
+            GAME_OVER: 'GAME_OVER'
+        };
 
-      document.getElementById('elecDailyKwh').innerText = dailyKwh.toFixed(2) + ' kWh';
-      document.getElementById('elecDailyCost').innerText = formatRupiah(dailyCost);
-      document.getElementById('elecMonthlyCost').innerText = formatRupiah(monthlyCost);
-    }
+        let gameState = STATE.TITLE;
+        let previousStateBeforePause = STATE.FIGHT;
+        let twoPlayerMode = false;
 
-    // Bill Reminders
-    document.getElementById('billReminderForm').addEventListener('submit', function(e) {
-      e.preventDefault();
-      const newBill = {
-        id: 'bill-' + Date.now(),
-        name: document.getElementById('billName').value.trim(),
-        dueDay: parseInt(document.getElementById('billDueDay').value) || 1,
-        amount: parseFloat(document.getElementById('billAmount').value) || 0,
-        paid: false
-      };
+        let round = 1;
+        const maxRounds = 3;
+        let roundTimerFrames = 120 * 60;
+        let score = 0;
+        let hiScore = 12000;
+        try {
+            const savedHi = localStorage.getItem('knockout32_hiscore');
+            if (savedHi && !Number.isNaN(parseInt(savedHi, 10))) {
+                hiScore = Math.max(12000, parseInt(savedHi, 10));
+            }
+        } catch (err) {
+            // Ignore storage restrictions
+        }
+        const credits = 2;
 
-      bills.push(newBill);
-      localStorage.setItem(STORAGE_KEYS.BILLS, JSON.stringify(bills));
-      this.reset();
-      renderBills();
-      showToast('Pengingat tagihan rutin berhasil disimpan!');
-    });
+        let screenShake = 0;
+        let hitStopFrames = 0;
+        let cameraZoom = 1.0;
+        let speedLinesTimer = 0;
+        let speedLinesColor = '#facc15';
+        let crowdExcitement = 0.25;
+        let bannerText = '';
+        let bannerSubText = '';
+        let bannerTimer = 0;
 
-    function toggleBillPaid(id) {
-      const bill = bills.find(b => b.id === id);
-      if (!bill) return;
-      bill.paid = !bill.paid;
-      localStorage.setItem(STORAGE_KEYS.BILLS, JSON.stringify(bills));
-      renderBills();
-      showToast(bill.paid ? 'Tagihan ditandai Lunas!' : 'Status tagihan dikembalikan ke Belum Bayar.');
-    }
+        let kdTimer = 0;
+        let kdCount = 0;
+        let downedBoxer = null;
+        let matchWinnerText = '';
 
-    function deleteBill(id) {
-      bills = bills.filter(b => b.id !== id);
-      localStorage.setItem(STORAGE_KEYS.BILLS, JSON.stringify(bills));
-      renderBills();
-      showToast('Pengingat tagihan dihapus.', 'info');
-    }
+        // Ring Girl state
+        const ringGirl = {
+            x: -80,
+            active: false,
+            timer: 0,
+            walkSpeed: 3.2
+        };
 
-    function renderBills() {
-      const container = document.getElementById('billRemindersList');
-      let totalAmount = 0;
+        // Coaches / Cutmen at corners
+        const coaches = {
+            left: { x: 105, y: 405, towelWave: 0 },
+            right: { x: 855, y: 405, towelWave: 0 }
+        };
 
-      if (bills.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Belum ada pengingat tagihan tersimpan.</p>`;
-        document.getElementById('totalMonthlyBills').innerText = 'Rp 0';
-        return;
-      }
+        // Ringside Photographers with camera flashes
+        const photographers = [
+            { x: 245, y: 488, flash: 0 },
+            { x: 480, y: 494, flash: 0 },
+            { x: 715, y: 488, flash: 0 }
+        ];
 
-      container.innerHTML = bills.map(b => {
-        totalAmount += b.amount;
-        return `
-          <div class="flex items-center justify-between p-3 rounded-xl border ${b.paid ? 'bg-emeraldCivic-50/40 border-emeraldCivic-200' : 'bg-white border-slate-200'}">
-            <div class="flex items-center gap-3">
-              <button onclick="toggleBillPaid('${b.id}')" class="w-5 h-5 rounded-md border flex items-center justify-center transition ${b.paid ? 'bg-emeraldCivic-600 border-emeraldCivic-600 text-white' : 'border-slate-300 hover:border-civic-500'}">
-                ${b.paid ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
-              </button>
-              <div>
-                <p class="text-xs font-bold ${b.paid ? 'line-through text-slate-400' : 'text-slate-800'}">${b.name}</p>
-                <p class="text-[11px] text-slate-500">Jatuh tempo setiap tanggal <strong>${b.dueDay}</strong></p>
-              </div>
-            </div>
-            <div class="flex items-center gap-3">
-              <span class="text-xs font-bold ${b.paid ? 'text-emeraldCivic-700' : 'text-slate-900'}">${formatRupiah(b.amount)}</span>
-              <button onclick="deleteBill('${b.id}')" class="text-slate-400 hover:text-rose-500">
-                <i data-lucide="x" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
+        // Power-Up Items thrown into the ring by coaches/staff
+        const ITEM_TYPES = [
+            { id: 'drink', name: 'ENERGY DRINK +50HP', color: '#22c55e', accent: '#bbf7d0' },
+            { id: 'glove', name: 'GOLDEN GLOVE 1.35X ATK!', color: '#facc15', accent: '#fef08a' },
+            { id: 'shield', name: 'IRON GUARD SHIELD!', color: '#38bdf8', accent: '#bae6fd' }
+        ];
+        let ringItems = [];
+        let itemSpawnTimer = 320;
 
-      document.getElementById('totalMonthlyBills').innerText = formatRupiah(totalAmount);
-      lucide.createIcons();
-    }
+        // Crowd spectators (pre-generated deterministic 32-bit audience)
+        const crowdMembers = [];
+        for (let row = 0; row < 5; row++) {
+            const y = 165 + row * 24;
+            const count = 34 + row * 2;
+            for (let i = 0; i < count; i++) {
+                const x = 40 + (i / (count - 1)) * (W - 80);
+                crowdMembers.push({
+                    x,
+                    y,
+                    phase: (row * 13 + i * 7) % 60,
+                    shirtColor: ['#1e3a8a', '#7f1d1d', '#065f46', '#78350f', '#4c1d95', '#334155'][(row + i) % 6],
+                    skinColor: ['#f1c27d', '#e0ac69', '#8d5524', '#c68642'][(row * 3 + i) % 4],
+                    hasBanner: row === 2 && (i === 7 || i === 26),
+                    bannerLabel: i < 16 ? 'P1 GO!' : 'KO!'
+                });
+            }
+        }
 
-    function resetDemoData() {
-      localStorage.removeItem(STORAGE_KEYS.REPORTS);
-      localStorage.removeItem(STORAGE_KEYS.UPVOTED);
-      localStorage.removeItem(STORAGE_KEYS.AID);
-      localStorage.removeItem(STORAGE_KEYS.BILLS);
-      reports = [...defaultReports];
-      upvotedIds = [];
-      mutualAids = [...defaultMutualAid];
-      bills = [...defaultBills];
-      initApp();
-      showToast('Data simulasi dikembalikan ke kondisi awal.');
-    }
+        // Visual FX particles, shockwaves & floating combo texts
+        const particles = [];
+        const shockwaves = [];
+        const floatingTexts = [];
 
-    // =========================================================
-    // 8. INITIALIZATION
-    // =========================================================
-    function initApp() {
-      document.getElementById('activeRegionBadge').innerText = currentRegion;
-      updateDashboardStats();
-      renderReports();
-      renderEmergencyCards();
-      renderFacilities();
-      renderMutualAid();
-      renderAppliances();
-      renderBills();
-      lucide.createIcons();
-    }
-<h1> 
-  DYZZZZ
-  </h1>
-    by dyzz&friendss('DOMContentLoaded', initApp);
-  </script>
+        function spawnSparks(x, y, color, count = 12) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 2.2 + Math.random() * 6.8;
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 2.2,
+                    size: 3 + Math.random() * 5,
+                    color,
+                    life: 16 + Math.floor(Math.random() * 14),
+                    maxLife: 30
+                });
+            }
+        }
+
+        function spawnShockwave(x, y, color, maxRadius = 70) {
+            shockwaves.push({
+                x,
+                y,
+                radius: 8,
+                maxRadius,
+                color,
+                life: 18,
+                maxLife: 18
+            });
+        }
+
+        function spawnFloatingText(x, y, text, color = '#fde047') {
+            floatingTexts.push({
+                x,
+                y,
+                text,
+                color,
+                vy: -1.45,
+                life: 48,
+                maxLife: 48
+            });
+        }
+
+        function triggerCrowdExcitement(amount = 45) {
+            crowdExcitement = Math.min(1.0, crowdExcitement + amount / 100);
+        }
+
+        function triggerPhotographerFlashes(count = 1) {
+            for (let i = 0; i < count; i++) {
+                const p = photographers[Math.floor(Math.random() * photographers.length)];
+                p.flash = 8;
+            }
+        }
+
+        function spawnItemFromCoach(preferredSide = null) {
+            const side = preferredSide || (Math.random() < 0.5 ? 'left' : 'right');
+            const template = ITEM_TYPES[Math.floor(Math.random() * ITEM_TYPES.length)];
+            const startX = side === 'left' ? 125 : W - 125;
+            const targetX = 310 + Math.random() * 340;
+
+            ringItems.push({
+                ...template,
+                x: startX,
+                y: 385,
+                vx: (targetX - startX) / 36,
+                vy: -11.5,
+                landed: false,
+                bobPhase: 0
+            });
+            spawnFloatingText(startX, 345, 'COACH TOSS!', template.color);
+        }
+
+        function addScore(pts) {
+            score += pts;
+            if (score > hiScore) {
+                hiScore = score;
+                try {
+                    localStorage.setItem('knockout32_hiscore', String(hiScore));
+                } catch (err) {
+                    // Ignore storage error
+                }
+            }
+        }
+
+        // ========================================================
+        // 4. 32-BIT COLOR PALETTES FOR P1 (BLUE STAR) & P2 (RED SKULL)
+        // ========================================================
+        const P1_PALETTE = {
+            skinMain: '#e5a978',
+            skinLight: '#f6c89f',
+            skinDark: '#b37547',
+            gearMain: '#1d4ed8',
+            gearLight: '#60a5fa',
+            gearDark: '#172554',
+            trimColor: '#facc15',
+            emblem: 'star'
+        };
+
+        const P2_PALETTE = {
+            skinMain: '#e5a978',
+            skinLight: '#f6c89f',
+            skinDark: '#b37547',
+            gearMain: '#dc2626',
+            gearLight: '#f87171',
+            gearDark: '#7f1d1d',
+            trimColor: '#f8fafc',
+            emblem: 'skull'
+        };
+
+        // ========================================================
+        // 5. BOXER CLASS, JUMP PHYSICS & KICK/PUNCH COMBO SYSTEM
+        // ========================================================
+        const GROUND_Y = 432;
+        const GRAVITY = 0.88;
+
+        const ATTACKS = {
+            jab: {
+                name: 'JAB',
+                windup: 4,
+                active: 6,
+                recovery: 7,
+                damage: 8,
+                reach: 112,
+                shake: 4,
+                hitstop: 3,
+                score: 150,
+                isKick: false
+            },
+            cross: {
+                name: 'HOOK',
+                windup: 8,
+                active: 7,
+                recovery: 11,
+                damage: 14,
+                reach: 122,
+                shake: 7,
+                hitstop: 5,
+                score: 300,
+                isKick: false
+            },
+            upper: {
+                name: 'UPPERCUT',
+                windup: 11,
+                active: 8,
+                recovery: 14,
+                damage: 20,
+                reach: 112,
+                shake: 11,
+                hitstop: 7,
+                score: 500,
+                isKick: false
+            },
+            kick: {
+                name: 'ROUNDHOUSE',
+                windup: 9,
+                active: 8,
+                recovery: 12,
+                damage: 15,
+                reach: 148,
+                shake: 9,
+                hitstop: 6,
+                score: 400,
+                isKick: true
+            },
+            jumpkick: {
+                name: 'FLYING KICK',
+                windup: 4,
+                active: 14,
+                recovery: 10,
+                damage: 24,
+                reach: 156,
+                shake: 14,
+                hitstop: 9,
+                score: 750,
+                isKick: true
+            }
+        };
+
+        class Boxer {
+            constructor(isPlayer1) {
+                this.isP1 = isPlayer1;
+                this.resetForRound();
+            }
+
+            resetForRound() {
+                this.x = this.isP1 ? 330 : 630;
+                this.y = GROUND_Y;
+                this.vx = 0;
+                this.vy = 0;
+                this.onGround = true;
+
+                // Balanced High Durability (250 HP)
+                this.hp = 250;
+                this.maxHp = 250;
+                this.facing = this.isP1 ? 1 : -1;
+
+                this.state = 'idle';
+                this.stateTimer = 0;
+                this.currentAttack = null;
+                this.hasHitThisSwing = false;
+                this.animFrame = 0;
+                this.knockdowns = 0;
+
+                // Stamina / Passive Regeneration & Post-Hit Invulnerability (i-frames)
+                this.timeSinceLastHit = 0;
+                this.regenTimer = 0;
+                this.invulnFrames = 0;
+
+                // Combo tracking
+                this.comboCount = 0;
+                this.comboTimer = 0;
+                this.comboSequence = [];
+
+                // Active Power-Up Buffs
+                this.powerGloveTimer = 0;
+                this.ironShieldTimer = 0;
+
+                // AI variables
+                this.aiDecisionTimer = 18;
+                this.aiDesiredAction = 'idle';
+            }
+
+            jump() {
+                if (!this.onGround || this.state === 'down' || this.state === 'hurt') return;
+                if (this.state === 'windup' || this.state === 'punch') return;
+
+                this.vy = -16.8;
+                this.onGround = false;
+                if (this.state === 'guard') this.state = 'idle';
+                sfx.jumpSound();
+                spawnSparks(this.x, GROUND_Y, '#e2e8f0', 6);
+            }
+
+            startAttack(type) {
+                if (this.state !== 'idle' && this.state !== 'walk' && this.state !== 'guard') return;
+
+                // Airborne kick triggers Flying Dragon Kick
+                let actualType = type;
+                if (!this.onGround && type === 'kick') {
+                    actualType = 'jumpkick';
+                }
+
+                const atk = ATTACKS[actualType];
+                if (!atk) return;
+
+                const speedMult = this.powerGloveTimer > 0 ? 0.75 : 1.0;
+                this.currentAttack = {
+                    type: actualType,
+                    ...atk,
+                    windup: Math.max(2, Math.round(atk.windup * speedMult)),
+                    recovery: Math.max(4, Math.round(atk.recovery * speedMult))
+                };
+                this.state = 'windup';
+                this.stateTimer = this.currentAttack.windup;
+                this.hasHitThisSwing = false;
+
+                if (actualType === 'jumpkick') {
+                    this.vx = this.facing * 7.5;
+                    this.vy = Math.max(this.vy, 2.5);
+                }
+
+                sfx.swing();
+            }
+
+            setGuard(active) {
+                if (!this.onGround) return;
+                if (this.state === 'idle' || this.state === 'walk' || this.state === 'guard') {
+                    this.state = active ? 'guard' : 'idle';
+                }
+            }
+
+            move(dir) {
+                if (this.state !== 'idle' && this.state !== 'walk' && this.state !== 'guard') return;
+                const speed = !this.onGround ? 5.0 : (this.state === 'guard' ? 2.4 : 4.4);
+                this.vx = dir * speed;
+                if (this.onGround && this.state !== 'guard') {
+                    this.state = dir !== 0 ? 'walk' : 'idle';
+                }
+            }
+
+            applyPowerUp(item) {
+                sfx.pickupItem();
+                triggerVibrate([35, 30, 50]);
+                spawnFloatingText(this.x, this.y - 185, item.name, item.color);
+                spawnShockwave(this.x, this.y - 70, item.color, 65);
+                spawnSparks(this.x, this.y - 80, item.accent, 18);
+
+                if (item.id === 'drink') {
+                    this.hp = Math.min(this.maxHp, this.hp + 50);
+                } else if (item.id === 'glove') {
+                    this.powerGloveTimer = 520;
+                } else if (item.id === 'shield') {
+                    this.ironShieldTimer = 520;
+                }
+                if (this.isP1) addScore(400);
+            }
+
+            takeHit(attack, attacker) {
+                if (this.invulnFrames > 0) return;
+
+                this.timeSinceLastHit = 0;
+                this.comboCount = 0;
+                this.comboSequence = [];
+
+                const isGuarding = this.state === 'guard' && this.onGround;
+                const atkBoost = attacker.powerGloveTimer > 0 ? 1.35 : 1.0;
+                const defReduce = this.ironShieldTimer > 0 ? 0.55 : 1.0;
+
+                let dmg = Math.round(attack.damage * atkBoost * defReduce);
+
+                if (isGuarding) {
+                    dmg = Math.max(2, Math.round(dmg * 0.20));
+                    this.invulnFrames = 10;
+                    sfx.block();
+                    triggerVibrate(22);
+                    spawnFloatingText(this.x, this.y - 165, `GUARD! -${dmg}`, '#38bdf8');
+                    spawnSparks(this.x + (this.isP1 ? 26 : -26), this.y - 125, '#7dd3fc', 8);
+                    spawnShockwave(this.x + (this.isP1 ? 26 : -26), this.y - 125, '#38bdf8', 35);
+                } else {
+                    this.invulnFrames = 16;
+
+                    attacker.comboCount++;
+                    attacker.comboTimer = 95;
+                    attacker.comboSequence.push(attack.type);
+                    if (attacker.comboSequence.length > 5) attacker.comboSequence.shift();
+
+                    const cCount = attacker.comboCount;
+                    const seqStr = attacker.comboSequence.slice(-3).join('-');
+
+                    const comboBonusDmg = cCount >= 2 ? Math.min(8, cCount * 2) : 0;
+                    dmg += comboBonusDmg;
+
+                    if (attack.type === 'jumpkick') {
+                        sfx.hitKick(true);
+                        triggerVibrate([75, 35, 110]);
+                        triggerPhotographerFlashes(2);
+                    } else if (attack.type === 'kick') {
+                        sfx.hitKick(false);
+                        triggerVibrate([50, 25, 65]);
+                    } else if (attack.type === 'upper' || cCount >= 3) {
+                        sfx.hitUppercut();
+                        triggerVibrate([60, 30, 85]);
+                        triggerPhotographerFlashes(2);
+                    } else if (attack.type === 'cross') {
+                        sfx.hitHook();
+                        triggerVibrate(40);
+                    } else {
+                        sfx.hitJab();
+                        triggerVibrate(22);
+                    }
+
+                    this.state = 'hurt';
+                    this.stateTimer = attack.isKick ? 14 : 10;
+
+                    const hitX = this.x + (this.isP1 ? 16 : -16);
+                    const hitY = this.y - (attack.isKick ? 105 : 135);
+
+                    if (attack.type === 'jumpkick') {
+                        sfx.comboFinisher(4);
+                        cameraZoom = 1.07;
+                        speedLinesTimer = 22;
+                        speedLinesColor = '#a855f7';
+                        spawnShockwave(hitX, hitY, '#c084fc', 105);
+                        spawnSparks(hitX, hitY, '#facc15', 24);
+                        spawnFloatingText(this.x, this.y - 195, `FLYING DRAGON KICK! -${dmg}`, '#e879f9');
+                    } else if (seqStr === 'jab-cross-kick' || (cCount >= 3 && attack.type === 'kick')) {
+                        sfx.comboFinisher(3);
+                        cameraZoom = 1.05;
+                        speedLinesTimer = 18;
+                        speedLinesColor = '#a855f7';
+                        spawnShockwave(hitX, hitY, '#a855f7', 90);
+                        spawnSparks(hitX, hitY, '#e9d5ff', 20);
+                        spawnFloatingText(this.x, this.y - 190, `CYCLONE KICK COMBO! -${dmg}`, '#c084fc');
+                    } else if (cCount >= 5) {
+                        sfx.comboFinisher(cCount);
+                        cameraZoom = 1.07;
+                        speedLinesTimer = 24;
+                        speedLinesColor = attacker.isP1 ? '#38bdf8' : '#fb7185';
+                        spawnShockwave(hitX, hitY, '#facc15', 110);
+                        spawnSparks(hitX, hitY, '#fef08a', 26);
+                        spawnFloatingText(this.x, this.y - 195, `ULTRA ${cCount}-HIT!! -${dmg}`, '#facc15');
+                    } else if (seqStr === 'jab-cross-upper' || (cCount >= 3 && attack.type === 'upper')) {
+                        sfx.comboFinisher(3);
+                        cameraZoom = 1.05;
+                        speedLinesTimer = 18;
+                        speedLinesColor = '#f97316';
+                        spawnShockwave(hitX, hitY, '#fb923c', 85);
+                        spawnSparks(hitX, hitY, '#facc15', 20);
+                        spawnFloatingText(this.x, this.y - 190, `UPPER LAUNCHER! -${dmg}`, '#fb923c');
+                    } else if (seqStr === 'jab-jab-cross' || cCount === 3) {
+                        sfx.comboFinisher(3);
+                        spawnShockwave(hitX, hitY, '#60a5fa', 70);
+                        spawnSparks(hitX, hitY, '#93c5fd', 16);
+                        spawnFloatingText(this.x, this.y - 185, `3-HIT BLITZ! -${dmg}`, '#60a5fa');
+                    } else if (cCount === 2) {
+                        spawnShockwave(hitX, hitY, '#fde047', 45);
+                        spawnSparks(hitX, hitY, '#fde047', 12);
+                        spawnFloatingText(this.x, this.y - 175, `2-HIT COMBO! -${dmg}`, '#fde047');
+                    } else {
+                        const hitWord = attack.type === 'kick' ? 'WHACK!' : (attack.type === 'upper' ? 'SMASH!!' : (attack.type === 'cross' ? 'POW!' : 'BAP!'));
+                        spawnSparks(hitX, hitY, attack.isKick ? '#d8b4fe' : '#fde047', 11);
+                        spawnFloatingText(this.x, this.y - 170, `${hitWord} -${dmg}`, attack.isKick ? '#d8b4fe' : '#fb7185');
+                    }
+                }
+
+                const knockback = isGuarding ? 10 : (attack.isKick || attack.type === 'upper' ? 28 : 15);
+                this.x += attacker.facing * knockback;
+                this.hp = Math.max(0, this.hp - dmg);
+
+                screenShake = Math.max(screenShake, isGuarding ? 3 : attack.shake);
+                hitStopFrames = Math.max(hitStopFrames, isGuarding ? 1 : attack.hitstop);
+
+                if (attacker.isP1) {
+                    const comboMult = 1 + Math.max(0, attacker.comboCount - 1) * 0.5;
+                    addScore(Math.round((isGuarding ? 50 : attack.score) * comboMult));
+                }
+
+                if (this.hp <= 0) {
+                    this.hp = 0;
+                    this.state = 'down';
+                    this.y = GROUND_Y;
+                    this.vy = 0;
+                    this.onGround = true;
+                    this.knockdowns++;
+                    triggerKnockdown(this);
+                }
+            }
+
+            update(opponent) {
+                this.animFrame++;
+                this.timeSinceLastHit++;
+
+                if (this.invulnFrames > 0) this.invulnFrames--;
+                if (this.powerGloveTimer > 0) this.powerGloveTimer--;
+                if (this.ironShieldTimer > 0) this.ironShieldTimer--;
+
+                // Passive HP recovery when avoiding damage for 3 seconds (180 frames)
+                if (this.state !== 'down' && this.hp < this.maxHp && this.timeSinceLastHit > 180) {
+                    this.regenTimer++;
+                    if (this.regenTimer >= 65) {
+                        this.regenTimer = 0;
+                        this.hp = Math.min(this.maxHp, this.hp + 2);
+                    }
+                }
+
+                if (this.comboTimer > 0) {
+                    this.comboTimer--;
+                    if (this.comboTimer === 0) {
+                        this.comboCount = 0;
+                        this.comboSequence = [];
+                    }
+                }
+
+                // Vertical Jump & Gravity Physics
+                if (!this.onGround) {
+                    this.y += this.vy;
+                    this.vy += GRAVITY;
+                    if (this.y >= GROUND_Y) {
+                        this.y = GROUND_Y;
+                        this.vy = 0;
+                        this.onGround = true;
+                        if (this.currentAttack && this.currentAttack.type === 'jumpkick') {
+                            this.state = 'idle';
+                            this.currentAttack = null;
+                        }
+                    }
+                }
+
+                if (this.state !== 'down') {
+                    this.facing = opponent.x >= this.x ? 1 : -1;
+                }
+
+                this.x += this.vx;
+                this.vx *= this.onGround ? 0.76 : 0.92;
+
+                // Minimum separation
+                const dist = Math.abs(this.x - opponent.x);
+                const heightDiff = Math.abs(this.y - opponent.y);
+                const minSep = heightDiff > 65 ? 36 : 78;
+                if (dist < minSep && this.state !== 'down' && opponent.state !== 'down') {
+                    const push = (minSep - dist) * 0.5;
+                    if (this.x < opponent.x) {
+                        this.x -= push;
+                        opponent.x += push;
+                    } else {
+                        this.x += push;
+                        opponent.x -= push;
+                    }
+                }
+
+                this.x = Math.max(165, Math.min(W - 165, this.x));
+
+                // Pickup landed items when close to floor
+                if (this.state !== 'down' && this.y > GROUND_Y - 45) {
+                    for (let i = ringItems.length - 1; i >= 0; i--) {
+                        const it = ringItems[i];
+                        if (it.landed && Math.abs(this.x - it.x) < 48) {
+                            this.applyPowerUp(it);
+                            ringItems.splice(i, 1);
+                        }
+                    }
+                }
+
+                // Attack State Machine
+                if (this.state === 'windup') {
+                    this.stateTimer--;
+                    if (this.stateTimer <= 0) {
+                        this.state = 'punch';
+                        this.stateTimer = this.currentAttack.active;
+                    }
+                } else if (this.state === 'punch') {
+                    if (!this.hasHitThisSwing && opponent.state !== 'down') {
+                        const reachDist = Math.abs(this.x - opponent.x);
+                        const dodgedByJump = !this.currentAttack.type.startsWith('jump') && (GROUND_Y - opponent.y) > 48;
+
+                        if (!dodgedByJump && reachDist <= this.currentAttack.reach) {
+                            this.hasHitThisSwing = true;
+                            opponent.takeHit(this.currentAttack, this);
+                        }
+                    }
+                    this.stateTimer--;
+                    if (this.stateTimer <= 0) {
+                        this.state = 'recover';
+                        this.stateTimer = this.currentAttack.recovery;
+                    }
+                } else if (this.state === 'recover' || this.state === 'hurt') {
+                    this.stateTimer--;
+                    if (this.stateTimer <= 0) {
+                        this.state = 'idle';
+                        this.currentAttack = null;
+                    }
+                }
+            }
+
+            updateAI(player) {
+                if (this.state === 'down' || this.state === 'hurt') return;
+
+                this.aiDecisionTimer--;
+                const dist = Math.abs(this.x - player.x);
+                const difficulty = round;
+
+                const landedItem = ringItems.find((it) => it.landed);
+                if (landedItem && Math.abs(this.x - landedItem.x) < 160 && dist > 110) {
+                    this.setGuard(false);
+                    this.move(landedItem.x > this.x ? 1 : -1);
+                    return;
+                }
+
+                if (this.aiDecisionTimer <= 0) {
+                    this.aiDecisionTimer = Math.max(8, 22 - difficulty * 4 + Math.floor(Math.random() * 9));
+
+                    if (player.currentAttack && player.currentAttack.type === 'kick' && dist < 155 && this.onGround && Math.random() < 0.52) {
+                        this.jump();
+                        if (Math.random() < 0.6) {
+                            setTimeout(() => this.startAttack('kick'), 180);
+                        }
+                        return;
+                    }
+
+                    if ((player.state === 'windup' || player.state === 'punch') && dist < 135) {
+                        if (Math.random() < 0.44 + difficulty * 0.1) {
+                            this.aiDesiredAction = 'guard';
+                            return;
+                        }
+                    }
+
+                    if (dist > 142) {
+                        if (Math.random() < 0.14 && this.onGround) {
+                            this.jump();
+                            this.move(this.facing);
+                            setTimeout(() => this.startAttack('kick'), 190);
+                        } else {
+                            this.aiDesiredAction = 'advance';
+                        }
+                    } else if (dist < 80 && Math.random() < 0.3) {
+                        this.aiDesiredAction = 'retreat';
+                    } else {
+                        const roll = Math.random();
+                        if (roll < 0.30) this.aiDesiredAction = 'jab';
+                        else if (roll < 0.54) this.aiDesiredAction = 'cross';
+                        else if (roll < 0.74) this.aiDesiredAction = 'kick';
+                        else if (roll < 0.88) this.aiDesiredAction = 'upper';
+                        else if (roll < 0.95) this.aiDesiredAction = 'guard';
+                        else this.aiDesiredAction = 'retreat';
+                    }
+                }
+
+                if (this.aiDesiredAction === 'advance') {
+                    this.setGuard(false);
+                    this.move(this.facing);
+                } else if (this.aiDesiredAction === 'retreat') {
+                    this.setGuard(false);
+                    this.move(-this.facing);
+                } else if (this.aiDesiredAction === 'guard') {
+                    this.setGuard(true);
+                } else if (['jab', 'cross', 'upper', 'kick'].includes(this.aiDesiredAction)) {
+                    this.setGuard(false);
+                    this.startAttack(this.aiDesiredAction);
+                    this.aiDesiredAction = 'idle';
+                } else {
+                    this.setGuard(false);
+                }
+            }
+        }
+
+        const p1 = new Boxer(true);
+        const p2 = new Boxer(false);
+
+        // ========================================================
+        // 6. INPUT HANDLERS (KEYBOARD + TOUCH + HARDWARE BUTTONS)
+        // ========================================================
+        const keys = {};
+
+        function toggleStartPause() {
+            sfx.init();
+            if (gameState === STATE.TITLE || gameState === STATE.GAME_OVER) {
+                startNewMatch();
+            } else if (gameState === STATE.FIGHT || gameState === STATE.RING_GIRL) {
+                previousStateBeforePause = gameState;
+                gameState = STATE.PAUSED;
+            } else if (gameState === STATE.PAUSED) {
+                gameState = previousStateBeforePause;
+            }
+        }
+
+        function startNewMatch() {
+            score = 0;
+            round = 1;
+            ringItems = [];
+            itemSpawnTimer = 300;
+            p1.resetForRound();
+            p2.resetForRound();
+            beginRound(1);
+            sfx.startBgm();
+        }
+
+        function beginRound(roundNum) {
+            round = roundNum;
+            roundTimerFrames = 120 * 60;
+            p1.resetForRound();
+            p2.resetForRound();
+            ringItems = [];
+            ringGirl.active = true;
+            ringGirl.x = -85;
+            ringGirl.timer = 0;
+            gameState = STATE.RING_GIRL;
+            bannerText = `ROUND ${round}`;
+            bannerSubText = 'RING GIRL & BELL';
+            bannerTimer = 75;
+            sfx.crowdCheer(1.1);
+            triggerCrowdExcitement(55);
+        }
+
+        function startFightingPhase() {
+            gameState = STATE.FIGHT;
+            bannerText = 'FIGHT!!';
+            bannerSubText = 'PUNCH • KICK • JUMP • COMBO!';
+            bannerTimer = 55;
+            sfx.bellRing();
+            sfx.crowdCheer(1.2);
+            triggerVibrate(60);
+        }
+
+        function handleSingleKey(code) {
+            sfx.init();
+            if (code === 'Enter' || code === 'Space') {
+                toggleStartPause();
+                return;
+            }
+            if (gameState !== STATE.FIGHT) return;
+
+            // P1 Jump & Attacks
+            if (code === 'KeyW' || (!twoPlayerMode && code === 'ArrowUp')) p1.jump();
+            if (code === 'KeyJ' || code === 'KeyZ') p1.startAttack('jab');
+            if (code === 'KeyK' || code === 'KeyX') p1.startAttack('cross');
+            if (code === 'KeyL' || code === 'KeyC') p1.startAttack('upper');
+            if (code === 'KeyI' || code === 'KeyV') p1.startAttack('kick');
+
+            // P2 Local Controls
+            if (twoPlayerMode) {
+                if (code === 'ArrowUp') p2.jump();
+                if (code === 'Numpad1' || code === 'KeyN') p2.startAttack('jab');
+                if (code === 'Numpad2' || code === 'KeyM') p2.startAttack('cross');
+                if (code === 'Numpad3' || code === 'Comma') p2.startAttack('upper');
+                if (code === 'Numpad0' || code === 'Period' || code === 'Slash') p2.startAttack('kick');
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+                e.preventDefault();
+            }
+            if (!keys[e.code]) {
+                keys[e.code] = true;
+                handleSingleKey(e.code);
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keys[e.code] = false;
+        });
+
+        const touchCtrl = { left: false, right: false, guard: false };
+        document.querySelectorAll('[data-ctrl]').forEach((btn) => {
+            const act = btn.getAttribute('data-ctrl');
+
+            const onDown = (e) => {
+                e.preventDefault();
+                sfx.init();
+                btn.classList.add('active');
+
+                if (gameState === STATE.TITLE || gameState === STATE.GAME_OVER) {
+                    toggleStartPause();
+                    return;
+                }
+                if (gameState !== STATE.FIGHT) return;
+
+                if (act === 'left') touchCtrl.left = true;
+                if (act === 'right') touchCtrl.right = true;
+                if (act === 'guard') touchCtrl.guard = true;
+                if (act === 'jump') p1.jump();
+                if (act === 'jab') p1.startAttack('jab');
+                if (act === 'cross') p1.startAttack('cross');
+                if (act === 'upper') p1.startAttack('upper');
+                if (act === 'kick') p1.startAttack('kick');
+            };
+
+            const onUp = (e) => {
+                e.preventDefault();
+                btn.classList.remove('active');
+                if (act === 'left') touchCtrl.left = false;
+                if (act === 'right') touchCtrl.right = false;
+                if (act === 'guard') touchCtrl.guard = false;
+            };
+
+            btn.addEventListener('pointerdown', onDown);
+            btn.addEventListener('pointerup', onUp);
+            btn.addEventListener('pointerleave', onUp);
+            btn.addEventListener('pointercancel', onUp);
+        });
+
+        document.getElementById('startPauseBtn').addEventListener('click', () => {
+            toggleStartPause();
+        });
+
+        const bgmBtn = document.getElementById('bgmBtn');
+        bgmBtn.addEventListener('click', () => {
+            sfx.init();
+            sfx.bgmEnabled = !sfx.bgmEnabled;
+            bgmBtn.textContent = sfx.bgmEnabled ? '🎵 BGM: ON' : '🎵 BGM: OFF';
+            if (sfx.bgmEnabled) {
+                sfx.startBgm();
+            } else {
+                sfx.stopBgm();
+            }
+        });
+
+        const sfxBtn = document.getElementById('sfxBtn');
+        sfxBtn.addEventListener('click', () => {
+            sfx.init();
+            sfx.sfxEnabled = !sfx.sfxEnabled;
+            sfxBtn.textContent = sfx.sfxEnabled ? '🔊 SFX: ON' : '🔊 SFX: OFF';
+        });
+
+        const vibeBtn = document.getElementById('vibeBtn');
+        vibeBtn.addEventListener('click', () => {
+            vibrationEnabled = !vibrationEnabled;
+            vibeBtn.textContent = vibrationEnabled ? '📳 GETAR: ON' : '📳 GETAR: OFF';
+            if (vibrationEnabled) triggerVibrate(40);
+        });
+
+        const modeBtn = document.getElementById('modeBtn');
+        modeBtn.addEventListener('click', () => {
+            twoPlayerMode = !twoPlayerMode;
+            modeBtn.textContent = twoPlayerMode ? '2P LOCAL' : '1P VS CPU';
+            if (gameState !== STATE.TITLE) {
+                startNewMatch();
+            }
+        });
+
+        // ========================================================
+        // 7. GAME LOOP & KNOCKDOWN / ROUND LOGIC
+        // ========================================================
+        function triggerKnockdown(victim) {
+            gameState = STATE.KNOCKDOWN;
+            downedBoxer = victim;
+            kdTimer = 55;
+            kdCount = 0;
+            bannerText = 'KNOCK DOWN!';
+            bannerSubText = 'REFEREE COUNTING...';
+            bannerTimer = 95;
+            sfx.crowdCheer(1.65);
+            triggerCrowdExcitement(95);
+            triggerPhotographerFlashes(3);
+            triggerVibrate([100, 50, 120, 50, 140]);
+        }
+
+        function handleContinuousInput() {
+            const p1L = keys['KeyA'] || touchCtrl.left || (!twoPlayerMode && keys['ArrowLeft']);
+            const p1R = keys['KeyD'] || touchCtrl.right || (!twoPlayerMode && keys['ArrowRight']);
+            const p1G = keys['KeyS'] || touchCtrl.guard || (!twoPlayerMode && keys['ArrowDown']);
+
+            p1.setGuard(p1G);
+            if (p1L && !p1R) p1.move(-1);
+            else if (p1R && !p1L) p1.move(1);
+            else if (!p1G && p1.onGround && p1.state === 'walk') p1.state = 'idle';
+
+            if (twoPlayerMode) {
+                const p2L = keys['ArrowLeft'];
+                const p2R = keys['ArrowRight'];
+                const p2G = keys['ArrowDown'];
+
+                p2.setGuard(p2G);
+                if (p2L && !p2R) p2.move(-1);
+                else if (p2R && !p2L) p2.move(1);
+                else if (!p2G && p2.onGround && p2.state === 'walk') p2.state = 'idle';
+            } else {
+                p2.updateAI(p1);
+            }
+        }
+
+        function updateWorld() {
+            if (screenShake > 0) screenShake = Math.max(0, screenShake - 0.65);
+            if (bannerTimer > 0) bannerTimer--;
+            if (speedLinesTimer > 0) speedLinesTimer--;
+            cameraZoom += (1.0 - cameraZoom) * 0.12;
+            crowdExcitement = Math.max(0.22, crowdExcitement - 0.003);
+
+            coaches.left.towelWave += 0.14;
+            coaches.right.towelWave += 0.16;
+            photographers.forEach((p) => {
+                if (p.flash > 0) p.flash--;
+            });
+
+            if (gameState === STATE.PAUSED) return;
+
+            if (hitStopFrames > 0) {
+                hitStopFrames--;
+                return;
+            }
+
+            // Update Ring Items physics even during ring girl / fight
+            for (let i = ringItems.length - 1; i >= 0; i--) {
+                const it = ringItems[i];
+                it.bobPhase += 0.12;
+                if (!it.landed) {
+                    it.x += it.vx;
+                    it.y += it.vy;
+                    it.vy += 0.58;
+                    if (it.y >= GROUND_Y + 8) {
+                        it.y = GROUND_Y + 8;
+                        it.landed = true;
+                        spawnSparks(it.x, it.y, it.color, 8);
+                    }
+                }
+            }
+
+            if (gameState === STATE.RING_GIRL) {
+                ringGirl.x += ringGirl.walkSpeed;
+                if (ringGirl.x > W + 110) {
+                    ringGirl.active = false;
+                    startFightingPhase();
+                }
+            } else if (gameState === STATE.FIGHT) {
+                roundTimerFrames--;
+                if (roundTimerFrames <= 0) {
+                    roundTimerFrames = 0;
+                    finishRoundByTime();
+                    return;
+                }
+
+                // Coaches toss Power-Up Items periodically
+                itemSpawnTimer--;
+                if (itemSpawnTimer <= 0 && ringItems.length < 2) {
+                    const lowHpExists = p1.hp < p1.maxHp * 0.4 || p2.hp < p2.maxHp * 0.4;
+                    itemSpawnTimer = lowHpExists ? 280 : (400 + Math.floor(Math.random() * 180));
+                    const needySide = p1.hp < p2.hp - 25 ? 'left' : (p2.hp < p1.hp - 25 ? 'right' : null);
+                    spawnItemFromCoach(needySide);
+                }
+
+                handleContinuousInput();
+                p1.update(p2);
+                p2.update(p1);
+            } else if (gameState === STATE.KNOCKDOWN) {
+                kdTimer--;
+                if (kdTimer <= 0) {
+                    kdCount++;
+                    kdTimer = 46;
+                    const isOut = kdCount >= 10;
+                    sfx.countBeep(isOut);
+                    bannerText = isOut ? 'KNOCKOUT!!' : `COUNT ${kdCount}`;
+                    bannerSubText = downedBoxer && downedBoxer.isP1 ? 'P1 DOWN!' : (twoPlayerMode ? 'P2 DOWN!' : 'CPU DOWN!');
+                    bannerTimer = 42;
+
+                    const canRecover = downedBoxer && downedBoxer.knockdowns < 3 && kdCount >= 4 && kdCount <= 8;
+                    const recoverChance = downedBoxer && downedBoxer.isP1 ? 0.55 : (0.45 + round * 0.08);
+
+                    if (canRecover && Math.random() < recoverChance) {
+                        downedBoxer.hp = Math.max(70, 125 - downedBoxer.knockdowns * 25);
+                        downedBoxer.state = 'idle';
+                        downedBoxer.invulnFrames = 45;
+                        const recoveredFighter = downedBoxer;
+                        downedBoxer = null;
+                        gameState = STATE.FIGHT;
+                        sfx.crowdCheer(1.6);
+                        spawnFloatingText(recoveredFighter.x, recoveredFighter.y - 190, 'SECOND WIND! FIGHT ON!', '#4ade80');
+                        return;
+                    }
+
+                    if (isOut) {
+                        const p1Won = downedBoxer === p2;
+                        if (p1Won) {
+                            addScore(2500 * round);
+                            if (round < maxRounds) {
+                                gameState = STATE.ROUND_OVER;
+                                kdTimer = 150;
+                                bannerText = `ROUND ${round} CLEAR!`;
+                                bannerSubText = 'NEXT ROUND COMING UP...';
+                                bannerTimer = 140;
+                                sfx.bellRing();
+                            } else {
+                                gameState = STATE.GAME_OVER;
+                                matchWinnerText = twoPlayerMode ? 'P1 PLAYER WINS MATCH!' : 'YOU ARE CHAMPION!!';
+                                sfx.crowdCheer(1.8);
+                            }
+                        } else {
+                            gameState = STATE.GAME_OVER;
+                            matchWinnerText = twoPlayerMode ? 'P2 PLAYER WINS MATCH!' : 'KNOCKED OUT BY CPU!';
+                        }
+                    }
+                }
+            } else if (gameState === STATE.ROUND_OVER) {
+                kdTimer--;
+                if (kdTimer <= 0) {
+                    beginRound(round + 1);
+                }
+            }
+
+            // Update Particles, Shockwaves & Floating Texts
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const pt = particles[i];
+                pt.x += pt.vx;
+                pt.y += pt.vy;
+                pt.vy += 0.28;
+                pt.life--;
+                if (pt.life <= 0) particles.splice(i, 1);
+            }
+
+            for (let i = shockwaves.length - 1; i >= 0; i--) {
+                const sw = shockwaves[i];
+                sw.radius += (sw.maxRadius - sw.radius) * 0.22;
+                sw.life--;
+                if (sw.life <= 0) shockwaves.splice(i, 1);
+            }
+
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y += ft.vy;
+                ft.vy *= 0.95;
+                ft.life--;
+                if (ft.life <= 0) floatingTexts.splice(i, 1);
+            }
+        }
+
+        function finishRoundByTime() {
+            sfx.bellRing();
+            if (p1.hp >= p2.hp) {
+                addScore(1200 * round);
+                if (round < maxRounds) {
+                    gameState = STATE.ROUND_OVER;
+                    kdTimer = 150;
+                    bannerText = 'TIME OVER - P1 LEADS!';
+                    bannerSubText = `ROUND ${round + 1} NEXT...`;
+                    bannerTimer = 140;
+                } else {
+                    gameState = STATE.GAME_OVER;
+                    matchWinnerText = twoPlayerMode ? 'P1 WINS BY DECISION!' : 'CHAMPION BY DECISION!';
+                }
+            } else {
+                gameState = STATE.GAME_OVER;
+                matchWinnerText = twoPlayerMode ? 'P2 WINS BY DECISION!' : 'CPU WINS BY DECISION!';
+            }
+        }
+
+        // ========================================================
+        // 8. 32-BIT RENDERING ENGINE (ARENA, PEOPLE, ITEMS, BOXERS, HUD)
+        // ========================================================
+        function drawArena32Bit() {
+            const gradSky = ctx.createLinearGradient(0, 0, 0, 320);
+            gradSky.addColorStop(0, '#070b19');
+            gradSky.addColorStop(0.55, '#131d3b');
+            gradSky.addColorStop(1, '#1e1b4b');
+            ctx.fillStyle = gradSky;
+            ctx.fillRect(0, 0, W, 330);
+
+            const spotPositions = [110, 260, 700, 850];
+            spotPositions.forEach((sx, idx) => {
+                const pulse = 0.14 + Math.sin(Date.now() * 0.004 + idx) * 0.04;
+                const cone = ctx.createLinearGradient(sx, 75, sx + (sx < W / 2 ? 90 : -90), 360);
+                cone.addColorStop(0, `rgba(254, 240, 138, ${pulse * 1.6})`);
+                cone.addColorStop(1, 'rgba(254, 240, 138, 0)');
+                ctx.fillStyle = cone;
+                ctx.beginPath();
+                ctx.moveTo(sx - 18, 75);
+                ctx.lineTo(sx + 18, 75);
+                ctx.lineTo(sx + (sx < W / 2 ? 160 : -160), 360);
+                ctx.lineTo(sx + (sx < W / 2 ? -40 : 40), 360);
+                ctx.closePath();
+                ctx.fill();
+            });
+
+            // 32-Bit Crowd Spectators
+            const bounceAmp = 2 + crowdExcitement * 7;
+            crowdMembers.forEach((c) => {
+                const bounce = Math.abs(Math.sin(Date.now() * 0.008 + c.phase)) * bounceAmp;
+                const cy = c.y - bounce;
+
+                ctx.fillStyle = c.shirtColor;
+                ctx.fillRect(c.x - 8, cy + 8, 16, 14);
+                ctx.fillStyle = c.skinColor;
+                ctx.beginPath();
+                ctx.arc(c.x, cy + 2, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (crowdExcitement > 0.55 && c.phase % 3 === 0) {
+                    ctx.strokeStyle = c.skinColor;
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(c.x - 7, cy + 9);
+                    ctx.lineTo(c.x - 11, cy - 3);
+                    ctx.moveTo(c.x + 7, cy + 9);
+                    ctx.lineTo(c.x + 11, cy - 3);
+                    ctx.stroke();
+                }
+
+                if (c.hasBanner) {
+                    ctx.fillStyle = '#fef08a';
+                    ctx.fillRect(c.x - 22, cy - 22, 44, 13);
+                    ctx.strokeStyle = '#0f172a';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(c.x - 22, cy - 22, 44, 13);
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = '7px "Press Start 2P", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(c.bannerLabel, c.x, cy - 13);
+                }
+            });
+
+            // Arena String Lights
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, 275);
+            ctx.quadraticCurveTo(W / 2, 305, W, 275);
+            ctx.stroke();
+            for (let lx = 60; lx < W - 40; lx += 68) {
+                const ly = 277 + Math.sin((lx / W) * Math.PI) * 22;
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath();
+                ctx.arc(lx, ly, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Ring Apron & Checkered Canvas Floor
+            const apronGrad = ctx.createLinearGradient(0, 315, 0, 355);
+            apronGrad.addColorStop(0, '#0f172a');
+            apronGrad.addColorStop(1, '#1e293b');
+            ctx.fillStyle = apronGrad;
+            ctx.fillRect(0, 315, W, 38);
+
+            const tileRows = 6;
+            const tileCols = 20;
+            const floorTop = 348;
+            const floorBottom = H;
+            for (let r = 0; r < tileRows; r++) {
+                const t0 = r / tileRows;
+                const t1 = (r + 1) / tileRows;
+                const y0 = floorTop + Math.pow(t0, 1.18) * (floorBottom - floorTop);
+                const y1 = floorTop + Math.pow(t1, 1.18) * (floorBottom - floorTop);
+
+                for (let c = 0; c < tileCols; c++) {
+                    const x0 = (c / tileCols) * W;
+                    const x1 = ((c + 1) / tileCols) * W;
+                    const isLight = (r + c) % 2 === 0;
+                    ctx.fillStyle = isLight ? '#d6a972' : '#9c6b3b';
+                    ctx.fillRect(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+                }
+            }
+
+            // Corner Posts & Turnbuckle Pads
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(118, 215, 18, 175);
+            ctx.fillRect(W - 136, 215, 18, 175);
+
+            ctx.fillStyle = '#2563eb';
+            ctx.fillRect(112, 232, 30, 126);
+            ctx.strokeStyle = '#93c5fd';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(112, 232, 30, 126);
+
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(W - 142, 232, 30, 126);
+            ctx.strokeStyle = '#fca5a5';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(W - 142, 232, 30, 126);
+
+            // Back Ring Ropes
+            const ropeYs = [248, 286, 324];
+            ropeYs.forEach((ry) => {
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(136, ry - 2, W - 272, 9);
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(136, ry, W - 272, 5);
+            });
+        }
+
+        function drawCoachesAndPhotographers() {
+            const drawCoach = (c, isLeft) => {
+                ctx.save();
+                ctx.translate(c.x, c.y);
+                if (!isLeft) ctx.scale(-1, 1);
+
+                ctx.fillStyle = isLeft ? '#1e40af' : '#991b1b';
+                ctx.fillRect(-13, 12, 26, 22);
+                ctx.fillStyle = '#e5a978';
+                ctx.beginPath();
+                ctx.arc(0, 2, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(-9, -8, 18, 5);
+
+                const waveAngle = Math.sin(c.towelWave) * 0.45;
+                ctx.save();
+                ctx.translate(12, 14);
+                ctx.rotate(waveAngle);
+                ctx.fillStyle = isLeft ? '#60a5fa' : '#f87171';
+                ctx.fillRect(0, -4, 22, 10);
+                ctx.restore();
+
+                ctx.restore();
+            };
+
+            drawCoach(coaches.left, true);
+            drawCoach(coaches.right, false);
+
+            photographers.forEach((p) => {
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(-12, 8, 24, 20);
+                ctx.fillStyle = '#e0ac69';
+                ctx.beginPath();
+                ctx.arc(0, -1, 7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(4, -5, 11, 8);
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillRect(13, -4, 3, 6);
+
+                if (p.flash > 0) {
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+                    ctx.beginPath();
+                    ctx.arc(16, -2, 26 + (8 - p.flash) * 5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            });
+        }
+
+        function drawRingItems() {
+            ringItems.forEach((it) => {
+                const bobY = it.landed ? Math.sin(it.bobPhase) * 4 : 0;
+                const iy = it.y + bobY;
+
+                ctx.fillStyle = 'rgba(0,0,0,0.4)';
+                ctx.beginPath();
+                ctx.ellipse(it.x, GROUND_Y + 12, 18, 5, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.save();
+                ctx.translate(it.x, iy);
+                ctx.fillStyle = it.color;
+                ctx.strokeStyle = '#090d16';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.roundRect(-14, -18, 28, 24, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = it.accent;
+                ctx.font = 'bold 9px "Press Start 2P", monospace';
+                ctx.textAlign = 'center';
+                const icon = it.id === 'drink' ? '+' : (it.id === 'glove' ? '★' : '◈');
+                ctx.fillText(icon, 0, -2);
+                ctx.restore();
+            });
+        }
+
+        function drawReferee32Bit() {
+            const rx = W / 2;
+            const ry = 338;
+            const countPose = gameState === STATE.KNOCKDOWN;
+            const bob = countPose ? Math.sin(Date.now() * 0.015) * 4 : Math.sin(Date.now() * 0.005) * 2;
+
+            ctx.save();
+            ctx.translate(rx, ry + bob);
+
+            ctx.fillStyle = '#111827';
+            ctx.fillRect(-13, 28, 10, 34);
+            ctx.fillRect(3, 28, 10, 34);
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(-14, -4, 28, 34);
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(-14, 2, 28, 4);
+            ctx.fillRect(-14, 12, 28, 4);
+            ctx.fillRect(-14, 22, 28, 4);
+
+            ctx.fillStyle = '#e5a978';
+            ctx.beginPath();
+            ctx.arc(0, -15, 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(-9, -25, 18, 5);
+
+            ctx.strokeStyle = '#f8fafc';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            if (countPose) {
+                ctx.moveTo(-14, 4);
+                ctx.lineTo(-26, 22);
+                ctx.moveTo(14, 4);
+                ctx.lineTo(26, 20);
+            } else {
+                ctx.moveTo(-14, 4);
+                ctx.lineTo(-24, 16);
+                ctx.moveTo(14, 4);
+                ctx.lineTo(24, 16);
+            }
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawRingGirl32Bit() {
+            if (!ringGirl.active) return;
+            const gx = ringGirl.x;
+            const gy = 392 + Math.abs(Math.sin(Date.now() * 0.012)) * -4;
+
+            ctx.save();
+            ctx.translate(gx, gy);
+
+            ctx.fillStyle = 'rgba(0,0,0,0.4)';
+            ctx.beginPath();
+            ctx.ellipse(0, 42, 22, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#f1c27d';
+            ctx.fillRect(-6, 12, 12, 28);
+            ctx.fillStyle = '#ec4899';
+            ctx.fillRect(-10, -14, 20, 26);
+            ctx.fillStyle = '#f472b6';
+            ctx.fillRect(-12, 10, 24, 7);
+
+            ctx.beginPath();
+            ctx.arc(0, -24, 8.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(-9, -32, 18, 8);
+            ctx.fillRect(-10, -24, 4, 16);
+
+            ctx.fillStyle = '#fef08a';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(10, -34, 46, 30, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#be185d';
+            ctx.font = 'bold 10px "Press Start 2P", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(`R${round}`, 33, -15);
+
+            ctx.restore();
+        }
+
+        function drawLegAndBoot32(x, y, palette, isFront) {
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(x - 9, y, 18, 40);
+            ctx.fillStyle = isFront ? palette.skinMain : palette.skinDark;
+            ctx.fillRect(x - 7, y, 14, 38);
+
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(x - 9, y + 36, 27, 33);
+            ctx.fillStyle = palette.gearMain;
+            ctx.fillRect(x - 7, y + 38, 23, 28);
+            ctx.fillStyle = palette.gearLight;
+            ctx.fillRect(x - 4, y + 40, 6, 22);
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(x + 6, y + 42, 6, 3);
+            ctx.fillRect(x + 6, y + 48, 6, 3);
+            ctx.fillRect(x + 6, y + 54, 6, 3);
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(x - 8, y + 66, 30, 5);
+        }
+
+        function drawExtendedKickLeg32(isAerial, palette) {
+            ctx.save();
+            ctx.translate(10, -78);
+            ctx.rotate(isAerial ? 0.25 : -0.18);
+
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(0, -11, 56, 22);
+            ctx.fillStyle = palette.skinMain;
+            ctx.fillRect(2, -9, 52, 18);
+            ctx.fillStyle = palette.skinLight;
+            ctx.fillRect(4, -7, 46, 5);
+
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(50, -13, 38, 28);
+            ctx.fillStyle = palette.gearMain;
+            ctx.fillRect(52, -11, 34, 24);
+            ctx.fillStyle = palette.gearLight;
+            ctx.fillRect(54, -9, 28, 7);
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(58, -11, 4, 8);
+            ctx.fillRect(66, -11, 4, 8);
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(85, -13, 6, 30);
+
+            ctx.strokeStyle = isAerial ? '#e879f9' : '#38bdf8';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(48, 0, 48, -0.55, 0.55);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawBoxer32Bit(boxer, palette) {
+            ctx.save();
+            ctx.translate(boxer.x, boxer.y);
+
+            const gloveMain = boxer.powerGloveTimer > 0 ? '#eab308' : palette.gearMain;
+            const gloveLight = boxer.powerGloveTimer > 0 ? '#fef08a' : palette.gearLight;
+
+            // Dynamic Ground Shadow
+            const jumpHeight = Math.max(0, GROUND_Y - boxer.y);
+            const shadowScale = Math.max(0.45, 1 - jumpHeight / 260);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+            ctx.beginPath();
+            ctx.ellipse(0, jumpHeight + 5, (boxer.state === 'down' ? 62 : 46) * shadowScale, 11 * shadowScale, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            if ((boxer.powerGloveTimer > 0 || boxer.ironShieldTimer > 0) && boxer.state !== 'down') {
+                const auraCol = boxer.powerGloveTimer > 0 ? 'rgba(250, 204, 21, 0.25)' : 'rgba(56, 189, 248, 0.25)';
+                ctx.fillStyle = auraCol;
+                ctx.beginPath();
+                ctx.ellipse(0, -95, 52, 96, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            if (boxer.state === 'down') {
+                ctx.rotate(-Math.PI / 2);
+                ctx.translate(18, 0);
+            }
+
+            const isKicking =
+                (boxer.state === 'punch' || boxer.state === 'windup') &&
+                boxer.currentAttack &&
+                boxer.currentAttack.isKick;
+
+            const bob =
+                boxer.state === 'down' || !boxer.onGround
+                    ? 0
+                    : Math.sin(boxer.animFrame * (boxer.state === 'walk' ? 0.34 : 0.16)) * 3.5;
+            const stride =
+                boxer.state === 'walk' && boxer.onGround ? Math.sin(boxer.animFrame * 0.34) * 9 : 0;
+
+            if (boxer.state === 'hurt' && boxer.animFrame % 4 < 2) {
+                ctx.filter = 'brightness(1.75)';
+            }
+
+            ctx.save();
+            ctx.scale(boxer.facing, 1);
+
+            drawLegAndBoot32(-22 - stride, -72, palette, false);
+
+            if (isKicking && boxer.state === 'punch') {
+                drawExtendedKickLeg32(boxer.currentAttack.type === 'jumpkick', palette);
+            } else if (!boxer.onGround) {
+                drawLegAndBoot32(14, -84, palette, true);
+            } else {
+                drawLegAndBoot32(14 + stride, -70, palette, true);
+            }
+
+            // 32-Bit Shaded Trunks
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(-31, -98 + bob, 62, 34);
+            ctx.fillStyle = palette.gearMain;
+            ctx.fillRect(-29, -96 + bob, 58, 30);
+            ctx.fillStyle = palette.gearLight;
+            ctx.fillRect(-27, -94 + bob, 10, 26);
+
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(-30, -102 + bob, 60, 10);
+            ctx.fillStyle = palette.trimColor;
+            ctx.fillRect(-28, -100 + bob, 56, 6);
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(-7, -101 + bob, 14, 8);
+
+            if (palette.emblem === 'star') {
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath();
+                ctx.arc(-11, -80 + bob, 7.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#fef08a';
+                ctx.fillRect(-13, -82 + bob, 4, 4);
+            } else {
+                ctx.fillStyle = '#f8fafc';
+                ctx.beginPath();
+                ctx.arc(11, -81 + bob, 7.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#090d16';
+                ctx.fillRect(8, -83 + bob, 3, 3);
+                ctx.fillRect(13, -83 + bob, 3, 3);
+                ctx.fillRect(9, -77 + bob, 5, 2);
+            }
+
+            // 32-Bit Muscular Torso
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(-34, -144 + bob, 68, 46);
+            ctx.fillStyle = palette.skinMain;
+            ctx.fillRect(-32, -142 + bob, 64, 42);
+            ctx.fillStyle = palette.skinLight;
+            ctx.fillRect(-28, -140 + bob, 24, 14);
+            ctx.fillRect(-16, -124 + bob, 26, 12);
+            ctx.fillStyle = palette.skinDark;
+            ctx.fillRect(-28, -110 + bob, 56, 7);
+
+            // Head & 32-Bit Headgear
+            const headTilt = boxer.state === 'hurt' ? -0.25 : 0;
+            ctx.save();
+            ctx.translate(2, -162 + bob);
+            ctx.rotate(headTilt);
+
+            ctx.fillStyle = '#090d16';
+            ctx.beginPath();
+            ctx.arc(0, 0, 21, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = palette.skinMain;
+            ctx.beginPath();
+            ctx.arc(0, 0, 18.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(6, -4, 5, 4);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(7, -3, 2, 2);
+            ctx.fillRect(5, 8, 9, 3);
+
+            ctx.fillStyle = palette.gearMain;
+            ctx.beginPath();
+            ctx.arc(-1, -2, 20, Math.PI * 0.85, Math.PI * 2.12);
+            ctx.fill();
+            ctx.fillRect(-19, -4, 8, 19);
+            ctx.fillRect(-4, -20, 10, 22);
+            ctx.fillRect(4, 9, 12, 8);
+            ctx.fillStyle = palette.gearLight;
+            ctx.fillRect(-12, -16, 14, 5);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(5, -13, 8, 6);
+
+            ctx.restore();
+
+            // Arms & Boxing Gloves
+            let backGloveX = 12;
+            let backGloveY = -144 + bob;
+            let frontGloveX = 28;
+            let frontGloveY = -132 + bob;
+
+            if (boxer.state === 'guard') {
+                backGloveX = 18;
+                backGloveY = -152 + bob;
+                frontGloveX = 24;
+                frontGloveY = -146 + bob;
+            } else if (boxer.state === 'windup' && boxer.currentAttack && !boxer.currentAttack.isKick) {
+                frontGloveX = 6;
+                frontGloveY = -126 + bob;
+            } else if (boxer.state === 'punch' && boxer.currentAttack && !boxer.currentAttack.isKick) {
+                const t = boxer.currentAttack.type;
+                if (t === 'jab') {
+                    frontGloveX = 88;
+                    frontGloveY = -142 + bob;
+                } else if (t === 'cross') {
+                    frontGloveX = 96;
+                    frontGloveY = -134 + bob;
+                } else if (t === 'upper') {
+                    frontGloveX = 76;
+                    frontGloveY = -176 + bob;
+                }
+            }
+
+            ctx.strokeStyle = '#090d16';
+            ctx.lineWidth = 14;
+            ctx.beginPath();
+            ctx.moveTo(-12, -136 + bob);
+            ctx.lineTo(backGloveX, backGloveY);
+            ctx.stroke();
+            ctx.strokeStyle = palette.skinDark;
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.moveTo(-12, -136 + bob);
+            ctx.lineTo(backGloveX, backGloveY);
+            ctx.stroke();
+
+            drawGlove32(backGloveX, backGloveY, gloveMain, gloveLight, 0.9);
+
+            if (!isKicking) {
+                ctx.strokeStyle = '#090d16';
+                ctx.lineWidth = 15;
+                ctx.beginPath();
+                ctx.moveTo(14, -132 + bob);
+                ctx.lineTo(frontGloveX, frontGloveY);
+                ctx.stroke();
+                ctx.strokeStyle = palette.skinMain;
+                ctx.lineWidth = 11;
+                ctx.beginPath();
+                ctx.moveTo(14, -132 + bob);
+                ctx.lineTo(frontGloveX, frontGloveY);
+                ctx.stroke();
+
+                drawGlove32(frontGloveX, frontGloveY, gloveMain, gloveLight, 1.05);
+            }
+
+            if (boxer.state === 'guard' && boxer.onGround) {
+                ctx.strokeStyle = boxer.ironShieldTimer > 0 ? '#38bdf8' : '#7dd3fc';
+                ctx.lineWidth = boxer.ironShieldTimer > 0 ? 5 : 3;
+                ctx.beginPath();
+                ctx.arc(28, -135 + bob, 36, -0.85, 0.85);
+                ctx.stroke();
+            }
+
+            ctx.restore();
+            ctx.filter = 'none';
+            ctx.restore();
+        }
+
+        function drawGlove32(x, y, mainCol, lightCol, scale = 1) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            ctx.fillStyle = '#090d16';
+            ctx.beginPath();
+            ctx.arc(0, 0, 17, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = mainCol;
+            ctx.beginPath();
+            ctx.arc(0, 0, 14.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = lightCol;
+            ctx.beginPath();
+            ctx.arc(-4, -5, 6.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(-13, 8, 26, 7);
+
+            ctx.restore();
+        }
+
+        function drawForegroundRopesAndEffects() {
+            const fgRopes = [368, 412];
+            fgRopes.forEach((ry) => {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+                ctx.fillRect(0, ry + 5, W, 6);
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(0, ry - 2, W, 9);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, ry, W, 5);
+            });
+
+            if (speedLinesTimer > 0) {
+                ctx.save();
+                ctx.strokeStyle = speedLinesColor;
+                ctx.globalAlpha = Math.min(0.65, speedLinesTimer / 25);
+                ctx.lineWidth = 3;
+                for (let i = 0; i < 22; i++) {
+                    const angle = (i / 22) * Math.PI * 2;
+                    const r1 = 180 + ((i * 37) % 140);
+                    const r2 = W * 0.75;
+                    ctx.beginPath();
+                    ctx.moveTo(W / 2 + Math.cos(angle) * r1, H / 2 + Math.sin(angle) * r1);
+                    ctx.lineTo(W / 2 + Math.cos(angle) * r2, H / 2 + Math.sin(angle) * r2);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            shockwaves.forEach((sw) => {
+                ctx.save();
+                ctx.strokeStyle = sw.color;
+                ctx.globalAlpha = Math.max(0, sw.life / sw.maxLife);
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            particles.forEach((pt) => {
+                ctx.save();
+                ctx.fillStyle = pt.color;
+                ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+                ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+                ctx.restore();
+            });
+
+            floatingTexts.forEach((ft) => {
+                ctx.save();
+                ctx.font = 'bold 12px "Press Start 2P", monospace';
+                ctx.textAlign = 'center';
+                ctx.globalAlpha = Math.min(1, ft.life / 16);
+                ctx.fillStyle = '#090d16';
+                ctx.fillText(ft.text, ft.x + 2, ft.y + 2);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            });
+        }
+
+        function drawSegmentedHpBar(x, y, w, h, hp, maxHp, isLeftToRight) {
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(x - 3, y - 3, w + 6, h + 6);
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(x - 2, y - 2, w + 4, h + 4);
+
+            const segments = 25;
+            const gap = 2;
+            const segW = (w - gap * (segments - 1)) / segments;
+            const ratio = Math.max(0, Math.min(1, hp / maxHp));
+            const activeSegs = Math.ceil(ratio * segments);
+
+            for (let i = 0; i < segments; i++) {
+                const segIndex = isLeftToRight ? i : segments - 1 - i;
+                const sx = x + i * (segW + gap);
+
+                if (segIndex < activeSegs) {
+                    if (isLeftToRight) {
+                        ctx.fillStyle = hp > 80 ? '#22c55e' : '#ef4444';
+                    } else {
+                        ctx.fillStyle = segIndex < 9 ? '#ef4444' : '#f59e0b';
+                    }
+                    ctx.fillRect(sx, y, segW, h);
+                } else {
+                    ctx.fillStyle = '#1e293b';
+                    ctx.fillRect(sx, y, segW, h);
+                }
+            }
+        }
+
+        function drawHUD32Bit() {
+            ctx.save();
+            ctx.font = 'bold 24px "Press Start 2P", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#090d16';
+            ctx.fillText('KNOCKOUT!! RETRO BOXING', W / 2 + 3, 44);
+            ctx.fillStyle = '#facc15';
+            ctx.fillText('KNOCKOUT!! RETRO BOXING', W / 2, 41);
+
+            ctx.font = 'bold 18px "Press Start 2P", monospace';
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#090d16';
+            ctx.fillText('P1 PLAYER', 34, 78);
+            ctx.fillStyle = '#67e8f9';
+            ctx.fillText('P1 PLAYER', 32, 76);
+
+            drawSegmentedHpBar(32, 88, 285, 22, p1.hp, p1.maxHp, true);
+
+            ctx.font = 'bold 14px "Press Start 2P", monospace';
+            ctx.fillStyle = '#67e8f9';
+            ctx.fillText(`HP: ${String(p1.hp).padStart(3, '0')}`, 32, 130);
+
+            let p1Buffs = [];
+            if (p1.powerGloveTimer > 0) p1Buffs.push('GLOVE');
+            if (p1.ironShieldTimer > 0) p1Buffs.push('SHIELD');
+            if (p1Buffs.length > 0) {
+                ctx.font = 'bold 9px "Press Start 2P", monospace';
+                ctx.fillStyle = '#facc15';
+                ctx.fillText(`[${p1Buffs.join('+')}]`, 145, 128);
+            }
+
+            ctx.textAlign = 'right';
+            ctx.font = 'bold 18px "Press Start 2P", monospace';
+            ctx.fillStyle = '#090d16';
+            ctx.fillText(twoPlayerMode ? 'P2 PLAYER' : 'P2 CPU', W - 30, 78);
+            ctx.fillStyle = '#f87171';
+            ctx.fillText(twoPlayerMode ? 'P2 PLAYER' : 'P2 CPU', W - 32, 76);
+
+            drawSegmentedHpBar(W - 317, 88, 285, 22, p2.hp, p2.maxHp, false);
+
+            ctx.font = 'bold 14px "Press Start 2P", monospace';
+            ctx.fillStyle = '#fb923c';
+            ctx.fillText(`HP: ${String(p2.hp).padStart(3, '0')}`, W - 32, 130);
+
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 16px "Press Start 2P", monospace';
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(`ROUND ${round}`, W / 2 - 78, 86);
+
+            ctx.font = 'bold 12px "Press Start 2P", monospace';
+            ctx.fillStyle = '#fde047';
+            ctx.fillText('TIME', W / 2 + 52, 74);
+            const totalSecs = Math.ceil(roundTimerFrames / 60);
+            const mins = Math.floor(totalSecs / 60);
+            const secs = totalSecs % 60;
+            ctx.font = 'bold 17px "Press Start 2P", monospace';
+            ctx.fillText(`${mins}:${String(secs).padStart(2, '0')}`, W / 2 + 52, 95);
+
+            ctx.font = 'bold 12px "Press Start 2P", monospace';
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillText(`SCORE ${String(score).padStart(5, '0')}   HI-SCORE ${String(hiScore).padStart(5, '0')}`, W / 2, 126);
+
+            if (p1.comboCount >= 2 && gameState === STATE.FIGHT) {
+                ctx.textAlign = 'left';
+                ctx.font = 'bold 14px "Press Start 2P", monospace';
+                ctx.fillStyle = '#090d16';
+                ctx.fillText(`${p1.comboCount} HIT COMBO!`, 34, 156);
+                ctx.fillStyle = '#fde047';
+                ctx.fillText(`${p1.comboCount} HIT COMBO!`, 32, 154);
+            }
+            if (p2.comboCount >= 2 && gameState === STATE.FIGHT) {
+                ctx.textAlign = 'right';
+                ctx.font = 'bold 14px "Press Start 2P", monospace';
+                ctx.fillStyle = '#090d16';
+                ctx.fillText(`${p2.comboCount} HIT COMBO!`, W - 30, 156);
+                ctx.fillStyle = '#fb923c';
+                ctx.fillText(`${p2.comboCount} HIT COMBO!`, W - 32, 154);
+            }
+
+            ctx.textAlign = 'left';
+            ctx.font = 'bold 12px "Press Start 2P", monospace';
+            ctx.fillStyle = '#090d16';
+            ctx.fillText(`CREDITS ${String(credits).padStart(2, '0')}`, 26, H - 16);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillText(`CREDITS ${String(credits).padStart(2, '0')}`, 24, H - 18);
+
+            const pillW = 470;
+            const pillH = 34;
+            const pillX = (W - pillW) / 2;
+            const pillY = H - 46;
+
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(pillX, pillY, pillW, pillH, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            const blink = Math.floor(Date.now() / 420) % 2 === 0;
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 13px "Press Start 2P", monospace';
+            ctx.fillStyle = blink ? '#facc15' : '#fef08a';
+            const statusMsg = gameState === STATE.PAUSED ? '>> GAME PAUSED - PRESS START <<' : '>> PRESS START TO PAUSE <<';
+            ctx.fillText(statusMsg, W / 2, pillY + 22);
+
+            if (bannerTimer > 0 && bannerText) {
+                ctx.save();
+                ctx.font = 'bold 34px "Press Start 2P", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#090d16';
+                ctx.fillText(bannerText, W / 2 + 4, 224);
+                ctx.fillStyle = '#fde047';
+                ctx.fillText(bannerText, W / 2, 220);
+
+                if (bannerSubText) {
+                    ctx.font = 'bold 12px "Press Start 2P", monospace';
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fillText(bannerSubText, W / 2, 248);
+                }
+                ctx.restore();
+            }
+
+            if (gameState === STATE.TITLE) {
+                ctx.fillStyle = 'rgba(5, 10, 22, 0.72)';
+                ctx.fillRect(150, 152, W - 300, 245);
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(150, 152, W - 300, 245);
+
+                ctx.textAlign = 'center';
+                ctx.font = 'bold 20px "Press Start 2P", monospace';
+                ctx.fillStyle = '#facc15';
+                ctx.fillText('32-BIT ARCADE EDITION', W / 2, 192);
+
+                ctx.font = 'bold 11px "Press Start 2P", monospace';
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText('TEKAN START / ENTER UNTUK BERTANDING', W / 2, 226);
+
+                ctx.font = '9px "Press Start 2P", monospace';
+                ctx.fillStyle = '#7dd3fc';
+                ctx.fillText('[A/D] GERAK • [W] LOMPAT • [S] BLOCK', W / 2, 260);
+                ctx.fillStyle = '#fde047';
+                ctx.fillText('[J] JAB • [K] HOOK • [L] UPPER • [I] KICK', W / 2, 286);
+                ctx.fillStyle = '#e879f9';
+                ctx.fillText('COMBO: JAB→HOOK→KICK & LOMPAT+KICK!', W / 2, 314);
+                ctx.fillStyle = '#4ade80';
+                ctx.fillText('250 HP DURABILITY • ITEM COACH • GETAR HP', W / 2, 342);
+            } else if (gameState === STATE.PAUSED) {
+                ctx.fillStyle = 'rgba(5, 10, 22, 0.75)';
+                ctx.fillRect(210, 175, W - 420, 175);
+                ctx.strokeStyle = '#facc15';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(210, 175, W - 420, 175);
+
+                ctx.textAlign = 'center';
+                ctx.font = 'bold 24px "Press Start 2P", monospace';
+                ctx.fillStyle = '#facc15';
+                ctx.fillText('PAUSED', W / 2, 242);
+
+                ctx.font = 'bold 11px "Press Start 2P", monospace';
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText('TEKAN START / ENTER UNTUK LANJUT', W / 2, 285);
+            } else if (gameState === STATE.GAME_OVER) {
+                ctx.fillStyle = 'rgba(5, 10, 22, 0.80)';
+                ctx.fillRect(160, 165, W - 320, 210);
+                ctx.strokeStyle = '#f43f5e';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(160, 165, W - 320, 210);
+
+                ctx.textAlign = 'center';
+                ctx.font = 'bold 26px "Press Start 2P", monospace';
+                ctx.fillStyle = '#f43f5e';
+                ctx.fillText('GAME OVER', W / 2, 218);
+
+                ctx.font = 'bold 14px "Press Start 2P", monospace';
+                ctx.fillStyle = '#fde047';
+                ctx.fillText(matchWinnerText, W / 2, 256);
+
+                ctx.font = 'bold 11px "Press Start 2P", monospace';
+                ctx.fillStyle = '#67e8f9';
+                ctx.fillText(`FINAL SCORE: ${score}`, W / 2, 290);
+
+                ctx.font = 'bold 10px "Press Start 2P", monospace';
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText('TEKAN START / ENTER UNTUK MAIN LAGI', W / 2, 330);
+            }
+
+            ctx.restore();
+        }
+
+        function renderScene() {
+            ctx.save();
+
+            const shakeX = screenShake > 0 ? (Math.random() - 0.5) * screenShake * 2 : 0;
+            const shakeY = screenShake > 0 ? (Math.random() - 0.5) * screenShake * 2 : 0;
+
+            ctx.translate(W / 2 + shakeX, H / 2 + shakeY);
+            ctx.scale(cameraZoom, cameraZoom);
+            ctx.translate(-W / 2, -H / 2);
+
+            drawArena32Bit();
+            drawCoachesAndPhotographers();
+            drawReferee32Bit();
+            drawRingItems();
+            drawRingGirl32Bit();
+
+            if (p1.y <= p2.y) {
+                drawBoxer32Bit(p1, P1_PALETTE);
+                drawBoxer32Bit(p2, P2_PALETTE);
+            } else {
+                drawBoxer32Bit(p2, P2_PALETTE);
+                drawBoxer32Bit(p1, P1_PALETTE);
+            }
+
+            drawForegroundRopesAndEffects();
+            drawHUD32Bit();
+
+            ctx.restore();
+        }
+
+        function mainLoop() {
+            updateWorld();
+            renderScene();
+            requestAnimationFrame(mainLoop);
+        }
+
+        window.onload = function () {
+            renderScene();
+            requestAnimationFrame(mainLoop);
+        };
+    })();
+    </script>
 </body>
 </html>
